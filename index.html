@@ -105,145 +105,148 @@
       padding: 2px 8px;
       border-radius: 999px;
     }
-    /* Hero Section */
-    .hero {
-      padding: 22px 16px 28px;
-      text-align: center;
+    /* Smooth scrolling for the page */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Hero Section Layout */
+    .hero-section {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      min-height: calc(100vh - 76px);
+      justify-content: flex-start;
+      text-align: center;
+      padding: 2rem 1rem 4rem;
+      min-height: calc(100vh - 80px);
+      box-sizing: border-box;
+      overflow: hidden;
     }
 
-    .hero h1 {
-      font-size: 2.2rem;
-      font-weight: 700;
-      line-height: 1.15;
-      margin-bottom: 18px;
+    .hero-headline {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin: 0 0 1.5rem 0;
+      color: #ffffff;
+      text-transform: uppercase;
+      line-height: 1.1;
     }
 
-    .hero h1 span {
-      display: block;
-      font-family: 'Playfair Display', serif;
-      font-style: italic;
-      color: var(--gold);
+    .hero-headline span {
+      color: #ff6b00;
     }
 
-    /* Animated Burger */
     .burger-stage {
-      width: 190px;
-      height: 170px;
       position: relative;
-      display: flex;
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto 2rem;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .burger-stage:hover {
+      transform: scale(1.06) translateY(-4px);
+    }
+
+    .burger-svg {
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 18px 25px rgba(0, 0, 0, 0.45));
+    }
+
+    .burger-layer {
+      opacity: 0;
+      transform: translateY(-220px);
+      animation: dropIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .layer-bottom-bun { animation-delay: 0.1s; }
+    .layer-patty      { animation-delay: 0.3s; }
+    .layer-cheese     { animation-delay: 0.5s; }
+    .layer-tomato     { animation-delay: 0.65s; }
+    .layer-lettuce    { animation-delay: 0.8s; }
+    .layer-top-bun    { animation-delay: 1.0s; }
+
+    @keyframes dropIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-220px) scale(0.95);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(8px) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .steam-path {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.55);
+      stroke-width: 5;
+      stroke-linecap: round;
+      opacity: 0;
+      animation: riseSteam 2.8s ease-in-out infinite;
+    }
+
+    .steam-1 { animation-delay: 1.5s; }
+    .steam-2 { animation-delay: 1.9s; }
+    .steam-3 { animation-delay: 2.3s; }
+
+    @keyframes riseSteam {
+      0% {
+        opacity: 0;
+        transform: translateY(15px) scaleY(0.8);
+      }
+      30% {
+        opacity: 0.65;
+      }
+      75% {
+        opacity: 0.35;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-55px) scaleY(1.25);
+      }
+    }
+
+    .scroll-prompt {
+      display: inline-flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      margin: 8px auto 22px;
-    }
-
-    .b-layer {
-      position: absolute;
-      border-radius: 14px;
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-    }
-
-    .bun-top {
-      width: 150px;
-      height: 46px;
-      background: linear-gradient(180deg, #f3a93b, #c97a16);
-      border-radius: 80px 80px 14px 14px;
-      top: 16px;
-      z-index: 6;
-      animation: floatTop 3s ease-in-out infinite;
-    }
-
-    .bun-top::before {
-      content: "•  •   •  •   •";
-      color: #fff3d1;
-      font-size: 14px;
-      letter-spacing: 3px;
-      position: absolute;
-      top: 8px;
-      left: 0;
-      right: 0;
-      text-align: center;
-      opacity: 0.85;
-    }
-
-    .lettuce {
-      width: 162px;
-      height: 14px;
-      background: #48b853;
-      border-radius: 999px;
-      top: 66px;
-      z-index: 5;
-      animation: floatMid1 3s ease-in-out infinite;
-    }
-
-    .tomato {
-      width: 146px;
-      height: 12px;
-      background: #e03c31;
-      border-radius: 8px;
-      top: 82px;
-      z-index: 4;
-      animation: floatMid2 3s ease-in-out infinite;
-    }
-
-    .cheese {
-      width: 154px;
-      height: 12px;
-      background: #f5c71a;
-      border-radius: 6px;
-      top: 96px;
-      z-index: 3;
-      animation: floatMid1 3s ease-in-out infinite;
-    }
-
-    .patty {
-      width: 152px;
-      height: 22px;
-      background: linear-gradient(180deg, #5c2f14, #3b1c0a);
-      border-radius: 12px;
-      top: 109px;
-      z-index: 2;
-      animation: floatMid2 3s ease-in-out infinite;
-    }
-
-    .bun-bottom {
-      width: 150px;
-      height: 28px;
-      background: linear-gradient(180deg, #d68d28, #b06c12);
-      border-radius: 8px 8px 22px 22px;
-      top: 132px;
-      z-index: 1;
-    }
-
-    @keyframes floatTop {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-7px); }
-    }
-    @keyframes floatMid1 {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
-    }
-    @keyframes floatMid2 {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-1px); }
-    }
-
-    .btn-explore {
-      display: inline-block;
-      background: var(--gold);
-      color: #141008;
-      font-weight: 700;
-      font-size: 1rem;
-      padding: 12px 32px;
-      border-radius: 999px;
+      gap: 0.4rem;
+      color: rgba(255, 255, 255, 0.8);
       text-decoration: none;
-      box-shadow: 0 6px 20px rgba(245, 179, 1, 0.25);
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: auto;
+      opacity: 0;
+      animation: fadeIn 0.8s ease forwards 1.6s;
+    }
+
+    .scroll-arrow {
+      width: 24px;
+      height: 24px;
+      border-right: 3px solid #ff6b00;
+      border-bottom: 3px solid #ff6b00;
+      transform: rotate(45deg);
+      animation: bounceArrow 1.5s infinite;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    @keyframes bounceArrow {
+      0%, 100% { transform: rotate(45deg) translate(0, 0); }
+      50% { transform: rotate(45deg) translate(6px, 6px); }
     }
 
     /* Menu Section */
@@ -403,20 +406,58 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="hero">
-    <h1>Your Food at <span>Your Door</span></h1>
+  <section class="hero-section">
+    <h1 class="hero-headline">
+      MUNCHIE'S:<br><span>CRAFTED HOT &amp; FRESH</span>
+    </h1>
 
-    <div class="burger-stage" aria-label="Animated Burger">
-      <div class="b-layer bun-top"></div>
-      <div class="b-layer lettuce"></div>
-      <div class="b-layer tomato"></div>
-      <div class="b-layer cheese"></div>
-      <div class="b-layer patty"></div>
-      <div class="b-layer bun-bottom"></div>
+    <div class="burger-stage" title="Fresh off the grill!" aria-label="Animated assembling burger">
+      <svg class="burger-svg" viewBox="0 0 300 280" xmlns="http://www.w3.org/2000/svg">
+        <g class="steam-group">
+          <path class="steam-path steam-1" d="M 105 90 Q 90 60 110 35 T 100 -10" />
+          <path class="steam-path steam-2" d="M 150 80 Q 170 50 145 25 T 155 -20" />
+          <path class="steam-path steam-3" d="M 195 90 Q 210 60 190 35 T 200 -10" />
+        </g>
+
+        <g class="burger-layer layer-bottom-bun">
+          <path d="M 45 215 L 255 215 C 255 245, 225 255, 150 255 C 75 255, 45 245, 45 215 Z" fill="#d9822b"/>
+          <path d="M 45 215 L 255 215 C 255 225, 225 230, 150 230 C 75 230, 45 225, 45 215 Z" fill="#f0a24a"/>
+        </g>
+
+        <g class="burger-layer layer-patty">
+          <rect x="35" y="182" width="230" height="36" rx="16" fill="#4a2511"/>
+          <rect x="42" y="186" width="216" height="12" rx="6" fill="#63331a"/>
+        </g>
+
+        <g class="burger-layer layer-cheese">
+          <path d="M 38 180 L 262 180 L 255 190 L 185 190 L 150 218 L 122 190 L 45 190 Z" fill="#ffb703"/>
+        </g>
+
+        <g class="burger-layer layer-tomato">
+          <rect x="52" y="164" width="90" height="18" rx="8" fill="#d62828"/>
+          <rect x="158" y="164" width="90" height="18" rx="8" fill="#d62828"/>
+        </g>
+
+        <g class="burger-layer layer-lettuce">
+          <path d="M 35 162 Q 55 148 75 162 T 115 162 T 155 162 T 195 162 T 235 162 T 265 162 L 260 172 Q 240 164 220 172 T 180 172 T 140 172 T 100 172 T 60 172 L 40 172 Z" fill="#52b788"/>
+        </g>
+
+        <g class="burger-layer layer-top-bun">
+          <path d="M 42 155 C 42 85, 258 85, 258 155 Z" fill="#e08e35"/>
+          <path d="M 55 148 C 55 95, 245 95, 245 148 Z" fill="#f4a24a"/>
+          <ellipse cx="105" cy="118" rx="5" ry="2.5" transform="rotate(-20 105 118)" fill="#fff3d6"/>
+          <ellipse cx="150" cy="108" rx="5" ry="2.5" fill="#fff3d6"/>
+          <ellipse cx="195" cy="118" rx="5" ry="2.5" transform="rotate(20 195 118)" fill="#fff3d6"/>
+          <ellipse cx="128" cy="132" rx="5" ry="2.5" transform="rotate(15 128 132)" fill="#fff3d6"/>
+          <ellipse cx="174" cy="132" rx="5" ry="2.5" transform="rotate(-15 174 132)" fill="#fff3d6"/>
+        </g>
+      </svg>
     </div>
 
-    <a href="#menu" class="btn-explore">Explore Menu</a>
+    <a href="#menu" class="scroll-prompt">
+      <span>Scroll Down</span>
+      <div class="scroll-arrow"></div>
+    </a>
   </section>
 
   <!-- Menu Section -->
