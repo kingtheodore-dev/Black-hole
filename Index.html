@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Munchie's — Your Food at Your Door</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f0c08;
+      --card: #1a150e;
+      --gold: #f5b301;
+      --gold-dark: #c98f00;
+      --text: #fff8eb;
+      --muted: #c8bca8;
+      --border: #3a2d1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #241a0d 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 12, 8, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.1;
+      text-decoration: none;
+    }
+
+    .mini-location {
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      line-height: 1.2;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .btn-order {
+      background: var(--gold);
+      color: #141008;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-order:active {
+      transform: scale(0.96);
+    }
+
+    .mini-wa {
+      font-size: 0.65rem;
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid rgba(245, 179, 1, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    /* Hero Section */
+    .hero {
+      padding: 22px 16px 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 76px);
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    /* Animated Burger */
+    .burger-stage {
+      width: 190px;
+      height: 170px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 8px auto 22px;
+    }
+
+    .b-layer {
+      position: absolute;
+      border-radius: 14px;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .bun-top {
+      width: 150px;
+      height: 46px;
+      background: linear-gradient(180deg, #f3a93b, #c97a16);
+      border-radius: 80px 80px 14px 14px;
+      top: 16px;
+      z-index: 6;
+      animation: floatTop 3s ease-in-out infinite;
+    }
+
+    .bun-top::before {
+      content: "•  •   •  •   •";
+      color: #fff3d1;
+      font-size: 14px;
+      letter-spacing: 3px;
+      position: absolute;
+      top: 8px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      opacity: 0.85;
+    }
+
+    .lettuce {
+      width: 162px;
+      height: 14px;
+      background: #48b853;
+      border-radius: 999px;
+      top: 66px;
+      z-index: 5;
+      animation: floatMid1 3s ease-in-out infinite;
+    }
+
+    .tomato {
+      width: 146px;
+      height: 12px;
+      background: #e03c31;
+      border-radius: 8px;
+      top: 82px;
+      z-index: 4;
+      animation: floatMid2 3s ease-in-out infinite;
+    }
+
+    .cheese {
+      width: 154px;
+      height: 12px;
+      background: #f5c71a;
+      border-radius: 6px;
+      top: 96px;
+      z-index: 3;
+      animation: floatMid1 3s ease-in-out infinite;
+    }
+
+    .patty {
+      width: 152px;
+      height: 22px;
+      background: linear-gradient(180deg, #5c2f14, #3b1c0a);
+      border-radius: 12px;
+      top: 109px;
+      z-index: 2;
+      animation: floatMid2 3s ease-in-out infinite;
+    }
+
+    .bun-bottom {
+      width: 150px;
+      height: 28px;
+      background: linear-gradient(180deg, #d68d28, #b06c12);
+      border-radius: 8px 8px 22px 22px;
+      top: 132px;
+      z-index: 1;
+    }
+
+    @keyframes floatTop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes floatMid1 {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes floatMid2 {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-1px); }
+    }
+
+    .btn-explore {
+      display: inline-block;
+      background: var(--gold);
+      color: #141008;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 12px 32px;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 6px 20px rgba(245, 179, 1, 0.25);
+    }
+
+    /* Menu Section */
+    .menu-section {
+      padding: 28px 12px 48px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .menu-intro {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 480px;
+      margin: 0 auto 14px;
+    }
+
+    .menu-title {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 2rem;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+
+    /* Swipeable Category Tabs */
+    .category-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 14px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      position: sticky;
+      top: 66px;
+      background: rgba(15, 12, 8, 0.92);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+    }
+
+    .category-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: #141008;
+      border-color: var(--gold);
+    }
+
+    /* 2-Column Grid */
+    .menu-panel {
+      display: none;
+    }
+
+    .menu-panel.active {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-emoji {
+      font-size: 1.7rem;
+      margin-bottom: 6px;
+    }
+
+    .card h3 {
+      font-size: 0.95rem;
+      color: var(--gold);
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .card p {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      flex-grow: 1;
+    }
+
+    .price {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .sizes {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .btn-wa {
+      display: block;
+      text-align: center;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 7px 6px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    footer .logo {
+      display: block;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand-group">
+      <a href="#" class="logo">Munchie's</a>
+      <div class="mini-location">📍 Daudnagar Bazar, Shayestaganj, Habiganj</div>
+    </div>
+    <div class="header-actions">
+      <a href="#menu" class="btn-order">Order Now</a>
+      <a href="https://wa.me/8801770104074" target="_blank" class="mini-wa">WA: +8801770104074</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <h1>Your Food at <span>Your Door</span></h1>
+
+    <div class="burger-stage" aria-label="Animated Burger">
+      <div class="b-layer bun-top"></div>
+      <div class="b-layer lettuce"></div>
+      <div class="b-layer tomato"></div>
+      <div class="b-layer cheese"></div>
+      <div class="b-layer patty"></div>
+      <div class="b-layer bun-bottom"></div>
+    </div>
+
+    <a href="#menu" class="btn-explore">Explore Menu</a>
+  </section>
+
+  <!-- Menu Section -->
+  <section id="menu" class="menu-section">
+    <p class="menu-intro">
+      Freshly crafted burgers, loaded pizzas, sizzling meat boxes, and hot momos—made to order every day at Munchie's.
+    </p>
+    <h2 class="menu-title">Our Menu</h2>
+
+    <!-- Swipeable Tabs -->
+    <div class="category-tabs" role="tablist">
+      <button class="tab-btn active" onclick="showCategory('burgers', this)">🍔 Burgers</button>
+      <button class="tab-btn" onclick="showCategory('pizza', this)">🍕 Pizza</button>
+      <button class="tab-btn" onclick="showCategory('meat', this)">🍗 Meat & Momo</button>
+      <button class="tab-btn" onclick="showCategory('veg', this)">🥗 Vegetarian</button>
+      <button class="tab-btn" onclick="showCategory('drinks', this)">🥤 Drinks</button>
+    </div>
+
+    <!-- Burgers -->
+    <div id="burgers" class="menu-panel active">
+      <div class="card">
+        <div>
+          <div class="card-emoji">🍔</div>
+          <h3>Classic Crispy Chicken</h3>
+          <p>Toasted bun, crispy chicken patty, lettuce & signature sauce.</p>
+        </div>
+        <div>
+          <div class="price">৳140</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Classic%20Crispy%20Chicken" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">🧀</div>
+          <h3>Double Cheese Smash</h3>
+          <p>Juicy double patty stacked with melted cheddar and house mayo.</p>
+        </div>
+        <div>
+          <div class="price">৳220</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Double%20Cheese%20Smash" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">🔥</div>
+          <h3>Naga Blaze Burger</h3>
+          <p>Spicy naga-infused chicken fillet, cheese, and fresh veggies.</p>
+        </div>
+        <div>
+          <div class="price">৳180</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Naga%20Blaze%20Burger" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">🍖</div>
+          <h3>Smoky BBQ Chicken</h3>
+          <p>Glazed BBQ patty with caramelized onions in a toasted bun.</p>
+        </div>
+        <div>
+          <div class="price">৳190</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Smoky%20BBQ%20Chicken" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">👑</div>
+          <h3>Munchie's Monster</h3>
+          <p>Loaded tower burger with chicken, beef, double cheese & egg.</p>
+        </div>
+        <div>
+          <div class="price">৳260</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Munchie's%20Monster" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+    <!-- Pizza -->
+    <div id="pizza" class="menu-panel">
+      <div class="card">
+        <div>
+          <div class="card-emoji">🍕</div>
+          <h3>The Cheese Avalanche</h3>
+          <p>Loaded golden mozzarella blend on a crisp baked crust.</p>
+        </div>
+        <div>
+          <div class="sizes">8": ৳200 | 10": ৳300<br>12": ৳400</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20The%20Cheese%20Avalanche%20Pizza" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">🌭</div>
+          <h3>Savage Sausage</h3>
+          <p>Savory sausage slices, jalapeños, and melted cheese.</p>
+        </div>
+        <div>
+          <div class="sizes">8": ৳180 | 10": ৳250<br>12": ৳350</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Savage%20Sausage%20Pizza" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">🌶️</div>
+          <h3>Naga Chicken</h3>
+          <p>Fiery naga spiced chicken topped with black olives & cheese.</p>
+        </div>
+        <div>
+          <div class="sizes">8": ৳200 | 10": ৳300<br>12": ৳400</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Naga%20Chicken%20Pizza" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">🥩</div>
+          <h3>Sizzling Meat Feast</h3>
+          <p>Packed with spiced beef, chicken chunks, and extra cheese.</p>
+        </div>
+        <div>
+          <div class="sizes">8": ৳220 | 10": ৳320<br>12": ৳420</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Sizzling%20Meat%20Feast" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meat Items & Momo -->
+    <div id="meat" class="menu-panel">
+      <div class="card">
+        <div>
+          <div class="card-emoji">🍗</div>
+          <h3>Classic Chicken Meat Box</h3>
+          <p>Crispy chicken bites, golden fries, and special white sauce.</p>
+        </div>
+        <div>
+          <div class="price">৳100</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Classic%20Chicken%20Meat%20Box" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">🍖</div>
+          <h3>BBQ Meat Box</h3>
+          <p>Smoky BBQ tossed chicken, crispy fries, and garlic bread.</p>
+        </div>
+        <div>
+          <div class="price">৳120</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20BBQ%20Meat%20Box" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">🔥</div>
+          <h3>Naga Meat Box</h3>
+          <p>Hot naga-glazed chicken served with fries and dipping sauce.</p>
+        </div>
+        <div>
+          <div class="price">৳120</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Naga%20Meat%20Box" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">🥟</div>
+          <h3>Chicken Momo</h3>
+          <p>Soft steamed dumplings served with spicy red chutney.</p>
+        </div>
+        <div>
+          <div class="price">৳70</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Chicken%20Momo" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vegetarian -->
+    <div id="veg" class="menu-panel">
+      <div class="card">
+        <div>
+          <div class="card-emoji">🫑</div>
+          <h3>Veggie Venture Pizza</h3>
+          <p>Fresh bell peppers, olives, onions, and melted mozzarella.</p>
+        </div>
+        <div>
+          <div class="sizes">8": ৳150 | 10": ৳220<br>12": ৳300</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Veggie%20Venture%20Pizza" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">🍟</div>
+          <h3>Crispy French Fries</h3>
+          <p>Golden salted fries served with tomato & garlic dip.</p>
+        </div>
+        <div>
+          <div class="price">৳80</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Crispy%20French%20Fries" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">🧄</div>
+          <h3>Cheesy Garlic Bread</h3>
+          <p>Toasted bread topped with garlic butter and mozzarella.</p>
+        </div>
+        <div>
+          <div class="price">৳90</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Cheesy%20Garlic%20Bread" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">🥬</div>
+          <h3>Crispy Veg Burger</h3>
+          <p>Spiced veggie patty, lettuce, tomato, and creamy sauce.</p>
+        </div>
+        <div>
+          <div class="price">৳120</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Crispy%20Veg%20Burger" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drinks -->
+    <div id="drinks" class="menu-panel">
+      <div class="card">
+        <div>
+          <div class="card-emoji">🍋</div>
+          <h3>Fresh Lime Sprite</h3>
+          <p>Chilled Sprite blended with fresh squeezed lemon & mint.</p>
+        </div>
+        <div>
+          <div class="price">৳60</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Fresh%20Lime%20Sprite" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">☕</div>
+          <h3>Cold Coffee</h3>
+          <p>Rich blended iced coffee topped with chocolate drizzle.</p>
+        </div>
+        <div>
+          <div class="price">৳90</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Cold%20Coffee" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">🥤</div>
+          <h3>Soft Drinks (250ml)</h3>
+          <p>Chilled Coke, Sprite, or Fanta served ice cold.</p>
+        </div>
+        <div>
+          <div class="price">৳30</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Soft%20Drink" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-emoji">🍓</div>
+          <h3>Strawberry Shake</h3>
+          <p>Thick and creamy milkshake with sweet strawberry flavor.</p>
+        </div>
+        <div>
+          <div class="price">৳120</div>
+          <a class="btn-wa" href="https://wa.me/8801770104074?text=I%20want%20to%20order%20Strawberry%20Shake" target="_blank">Order on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <span class="logo">Munchie's</span>
+    <p>📍 Daudnagar Bazar, CNG Stand, Shayestaganj, Habiganj</p>
+    <p style="margin-top: 4px; color: var(--gold);">Order Now: +8801770104074</p>
+  </footer>
+
+  <script>
+    function showCategory(categoryId, btn) {
+      document.querySelectorAll('.menu-panel').forEach(panel => {
+        panel.classList.remove('active');
+      });
+      document.querySelectorAll('.tab-btn').forEach(button => {
+        button.classList.remove('active');
+      });
+      document.getElementById(categoryId).classList.add('active');
+      btn.classList.add('active');
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  </script>
+
+</body>
+</html>
