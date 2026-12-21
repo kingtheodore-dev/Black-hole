@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Food Demo — Fresh Kitchen Showcase</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --text: #1f1d1a;
+      --muted: #666058;
+      --accent: #c84b31;
+      --accent-dark: #9f3620;
+      --border: #e6dfd5;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(250, 247, 242, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      max-width: 580px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--accent-dark);
+    }
+
+    section {
+      padding: 48px 0;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .filter-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .inquiry-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      max-width: 620px;
+    }
+
+    .form-row {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: var(--bg);
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: var(--accent-dark);
+      min-height: 1.4em;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">Food Demo</div>
+      <ul class="nav-links">
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Order</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Bold flavors, made fresh every day.</h1>
+        <p>A clean starter demo for a restaurant, street-food stall, or recipe showcase—ready to customize with your own dishes and photos.</p>
+        <a class="btn" href="#menu">Explore Menu</a>
+      </div>
+    </section>
+
+    <section id="menu">
+      <div class="container">
+        <div class="section-header">
+          <h2>Featured Menu</h2>
+          <div class="filters" role="group" aria-label="Filter menu items">
+            <button class="filter-btn active" data-category="all">All</button>
+            <button class="filter-btn" data-category="mains">Mains</button>
+            <button class="filter-btn" data-category="sides">Sides</button>
+            <button class="filter-btn" data-category="drinks">Drinks</button>
+          </div>
+        </div>
+        <div class="grid" id="menu-grid"></div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container">
+        <h2>About the Kitchen</h2>
+        <p style="max-width: 680px; color: var(--muted); margin-top: 10px;">
+          Built as a lightweight static site so you can host it on GitHub Pages with zero build tools. Swap the sample dishes in the script below to match your real menu.
+        </p>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <div class="inquiry-box">
+          <h2>Quick Order / Inquiry</h2>
+          <p style="color: var(--muted); margin-top: 6px;">Demo form—wires up nicely to Formspree or your own backend later.</p>
+          <form class="form-row" id="order-form">
+            <input type="text" name="name" placeholder="Your name" required />
+            <input type="email" name="email" placeholder="Email address" required />
+            <textarea name="notes" rows="3" placeholder="What dishes are you interested in?" required></textarea>
+            <button class="btn" type="submit">Send Request</button>
+            <div class="status" id="form-status"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">Food Demo &copy; <span id="year"></span></div>
+  </footer>
+
+  <script>
+    const dishes = [
+      { name: "Smoky Herb Bowl", category: "mains", price: "$12.50", desc: "Roasted grains, charred vegetables, garlic yogurt or tahini drizzle." },
+      { name: "Crispy Spice Bites", category: "sides", price: "$6.00", desc: "Golden crunch outside, tender center, served with citrus dip." },
+      { name: "Charred Flatbread", category: "mains", price: "$10.00", desc: " blistered dough with olive oil, sea salt, and seasonal toppings." },
+      { name: "Mint Lime Cooler", category: "drinks", price: "$4.50", desc: "Chilled sparkling citrus with crushed mint and a hint of salt." }
+    ];
+
+    const grid = document.getElementById("menu-grid");
+    const buttons = document.querySelectorAll(".filter-btn");
+
+    function renderDishes(filter = "all") {
+      const items = filter === "all" ? dishes : dishes.filter(d => d.category === filter);
+      grid.innerHTML = items.map(item => `
+        <article class="card">
+          <div>
+            <span class="tag">${item.category}</span>
+            <h3>${item.name}</h3>
+            <p>${item.desc}</p>
+          </div>
+          <div class="card-footer">
+            <span>${item.price}</span>
+            <a href="#contact" style="color: var(--accent); text-decoration: none;">Select</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        buttons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderDishes(btn.dataset.category);
+      });
+    });
+
+    document.getElementById("order-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      document.getElementById("form-status").textContent = "Demo received—connect a form endpoint to send real orders.";
+      e.target.reset();
+    });
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+    renderDishes();
+  </script>
+</body>
+</html>
