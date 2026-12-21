@@ -6,14 +6,14 @@
                  'It swallowed the light.', 'Nothing left but this.'];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = v => Math.max(0, Math.min(1, v));
-  const ease = k => 1 - Math.pow(1 - k, 3);
+  const ease = k => k*k*(3 - 2*k);
 
   const css = document.createElement('style');
   css.textContent = `
     .polaroid.pz-card{cursor:pointer;transform-style:preserve-3d;will-change:transform}
-    .pz-card .art{filter:brightness(2.2) contrast(.15) sepia(.4);transition:filter 2.6s ease}
+    .pz-card .art{filter:brightness(2.2) contrast(.15) sepia(.4);transition:filter 3.8s cubic-bezier(.2,.8,.2,1)}
     .pz-card.developed .art{filter:none}
-    .polaroid.pz-move{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+    .polaroid.pz-move{transition:transform 1s cubic-bezier(.2,.8,.2,1)}
     .polaroid.held{z-index:40}
     .pz-back{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:18px;background:#ece9e2;color:#171717;text-align:center;font:20px/1.4 Italiana,serif;transform:rotateY(180deg) translateZ(1px);visibility:hidden}
     .held .pz-back{visibility:visible}
@@ -33,7 +33,6 @@
   size();
 
   let held = null, heldAt = 0;
-  // copies replace the originals, so any older scroll script stops moving them
   const cards = [...gallery.querySelectorAll('.polaroid')].map((old, i) => {
     const el = old.cloneNode(true);
     old.replaceWith(el);
@@ -45,9 +44,9 @@
     back.querySelector('p').textContent = el.dataset.line || LINES[i % LINES.length];
     back.querySelector('a').href = el.dataset.instagramUrl || INSTAGRAM;
     el.appendChild(back);
-    const dots = Array.from({length: 220}, () => ({
-      u: Math.random(), v: Math.random(), p: Math.random() * 7,
-      x: (Math.random() - .5) * 600, y: (Math.random() - .5) * 600 }));
+    const dots = Array.from({length: 520}, () => ({
+      u: Math.random(), v: Math.random(), p: Math.random() * 9,
+      x: (Math.random() - .5) * 520, y: (Math.random() - .5) * 520 }));
     const card = {el, dots, i};
     el.addEventListener('click', e => {
       if (e.target.closest('a')) return;
@@ -78,7 +77,8 @@
     const el = held.el;
     held = null;
     el.classList.remove('held');
-    setTimeout(() => { if (!held || held.el !== el) el.classList.remove('pz-move'); }, 700);
+    cards.forEach(o => { o.el.style.opacity = ''; });
+    setTimeout(() => { if (!held) el.classList.remove('pz-move'); }, 1000);
   }
   document.addEventListener('click', release);
   addEventListener('keydown', e => { if (e.key === 'Escape') release(); });
@@ -87,28 +87,28 @@
   function frame(now){
     const t = now / 1000, H = innerHeight, g = gallery.getBoundingClientRect();
     c.clearRect(0, 0, innerWidth, H);
-    c.fillStyle = '#fff'; c.font = '11px monospace';
+    c.fillStyle = '#fff'; c.font = '12px monospace';
     for (const {el, dots, i} of cards){
       if (held) continue;
       const w = el.offsetWidth, h = el.offsetHeight;
       const speed = +el.dataset.speed || .4, turn = +el.dataset.rotation || 0;
       const base = g.top + el.offsetTop;
-      const drift = still ? 0 : (base + h/2 - H/2) * (speed - .3) * .5 + Math.sin(t*.8 + i*2) * 9;
+      const drift = still ? 0 : (base + h/2 - H/2) * (speed - .3) * .5 + Math.sin(t*.45 + i*2) * 5;
       const top = base + drift, left = g.left + el.offsetLeft;
-      const born = still ? 1 : clamp((H - top) / (H * .55));   // digits -> photo
-      const gone = still ? 0 : clamp((H*.12 - top) / (h * .9)); // photo -> digits
-      el.style.transform = `translate3d(0,${drift}px,0) rotate(${turn + (still ? 0 : Math.sin(t*.5 + i)*3)}deg)`;
-      el.style.opacity = ease(clamp((born - .5) * 2)) * (1 - clamp(gone * 1.6));
-      el.classList.toggle('developed', born > .95);
+      const born = still ? 1 : ease(clamp((H - top) / (H * .72)));
+      const gone = still ? 0 : ease(clamp((H*.16 - top) / (h * 1.35)));
+      el.style.transform = `translate3d(0,${drift}px,0) rotate(${turn + (still ? 0 : Math.sin(t*.32 + i)*1.5)}deg)`;
+      el.style.opacity = born * (1 - clamp(gone * 1.15));
+      el.classList.toggle('developed', born > .92);
 
       const forming = born > 0 && born < 1, breaking = gone > 0 && gone < 1;
       if (!forming && !breaking) continue;
-      c.globalAlpha = Math.sin((forming ? born : gone) * Math.PI);
+      c.globalAlpha = .35 + .65 * Math.sin((forming ? born : gone) * Math.PI);
       for (const d of dots){
         const away = forming ? 1 - ease(born) : 0;
-        const x = left + d.u*w + d.x*away + (breaking ? d.x*.25*gone : 0);
-        const y = top + d.v*h + d.y*away + (breaking ? gone*gone*(250 + d.v*350) : 0);
-        c.fillText(Math.floor(t*3 + d.p) & 1, x + Math.sin(t*2 + d.p)*3, y);
+        const x = left + d.u*w + d.x*away + (breaking ? d.x*.18*gone : 0);
+        const y = top + d.v*h + d.y*away + (breaking ? gone*gone*(180 + d.v*260) : 0);
+        c.fillText(Math.floor(t*1.25 + d.p) & 1, x + Math.sin(t*.8 + d.p)*2, y);
       }
     }
     requestAnimationFrame(frame);
