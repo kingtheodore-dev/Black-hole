@@ -45,7 +45,7 @@
     back.querySelector('p').textContent = el.dataset.line || LINES[i % LINES.length];
     back.querySelector('a').href = el.dataset.instagramUrl || INSTAGRAM;
     el.appendChild(back);
-    const dots = Array.from({length: 660}, () => ({
+    const dots = Array.from({length: 2000}, () => ({
       u: Math.random(), v: Math.random(), p: Math.random() * 7,
       x: (Math.random() - .5) * 600, y: (Math.random() - .5) * 600 }));
     const card = {el, dots, i};
