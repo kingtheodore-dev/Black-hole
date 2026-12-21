@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Binary black hole</title>
+<title>ob_xesión</title>
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden}
   canvas{display:block;width:100%;height:100%}
@@ -47,13 +47,13 @@ function resize(){
   W = innerWidth; H = innerHeight;
   canvas.width = W*dpr; canvas.height = H*dpr;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  R = Math.min(W/8, H/5);
+  R = Math.min(W/8, H/5.8);
   const size = Math.max(7, R*.11);
   glyphs = {size:size*1.4, img:[makeGlyph('0',size,dpr), makeGlyph('1',size,dpr)]};
 }
 
 function build(){
-  const density = innerWidth < 700 ? .6 : 1;
+  const density = innerWidth < 700 ? .8 : 1.35;
   particles = [];
   LAYERS.forEach(L => ['disk','halo'].forEach(type => {
     for(let i=0; i<L[type]*density; i++){
@@ -156,6 +156,124 @@ function frame(now){
 addEventListener('resize', resize);
 resize(); build();
 requestAnimationFrame(frame);
+</script>
+<script>
+(() => {
+  const TITLE = 'ob_xesión';
+  const TOP = 0.11;            // height on screen: 0 = top, 1 = bottom
+  const BEGIN = 5.5, DONE = 9.5; // matches the black hole forming
+
+  const cv = document.createElement('canvas');
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5';
+  cv.setAttribute('role','img'); cv.setAttribute('aria-label', TITLE);
+  document.body.appendChild(cv);
+  const c = cv.getContext('2d');
+  const rand = (a,b) => a + Math.random()*(b-a);
+  const clamp = v => Math.max(0, Math.min(1, v));
+  let W, H, R, step, dots, fall, join, feed, solid, digits;
+
+  function build(){
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; R = Math.min(W/8, H/5.8);
+    cv.width = W*dpr; cv.height = H*dpr; c.setTransform(dpr,0,0,dpr,0,0);
+
+    // split long titles into two lines on phones
+    let lines = [TITLE];
+    const words = TITLE.split(' ');
+    if(W < 700 && words.length > 1 && TITLE.length > 10){
+      const m = Math.ceil(words.length/2);
+      lines = [words.slice(0,m).join(' '), words.slice(m).join(' ')];
+    }
+
+    // draw the title invisibly, then record where its pixels are
+    solid = document.createElement('canvas'); solid.width = W; solid.height = H;
+    const s = solid.getContext('2d', {willReadFrequently:true});
+    const font = n => `900 ${n}px "Arial Black", Arial, sans-serif`;
+    s.font = font(100);
+    const widest = Math.max(...lines.map(l => s.measureText(l).width));
+    const size = Math.min(100*W*.92/widest, H*.11, 140);
+    s.font = font(size); s.textAlign = 'center'; s.textBaseline = 'middle'; s.fillStyle = '#fff';
+    lines.forEach((l,i) => s.fillText(l, W/2, H*TOP + i*size*1.1));
+
+    step = Math.max(3, Math.round(size/21));
+    const px = s.getImageData(0,0,W,H).data;
+    dots = [];
+    for(let y=0; y<H; y+=step) for(let x=0; x<W; x+=step)
+      if(px[(y*W+x)*4+3] > 128) dots.push({x, y, delay:rand(0,.45), a:rand(0,7), p:rand(0,2)});
+
+    const pick = () => dots[Math.floor(Math.random()*dots.length)] || {x:W/2, y:H*TOP};
+    const stream = n => Array.from({length:n}, () =>
+      ({d:pick(), phase:Math.random(), speed:rand(.12,.3), a:rand(0,7), far:rand(.35,.7), p:rand(0,2)}));
+    const more = W < 700 ? .6 : 1;
+    fall = stream(350*more);  // drop off the title into the hole
+    join = stream(350*more);  // fly in and join the title
+    feed = stream(450*more);  // new digits swallowed by the hole
+
+    digits = ['0','1'].map(ch => {
+      const g = document.createElement('canvas'), n = step*2;
+      g.width = g.height = n*dpr;
+      const x = g.getContext('2d'); x.scale(dpr,dpr);
+      x.font = `bold ${step*1.7}px monospace`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillStyle = '#fff'; x.fillText(ch, step, step);
+      return g;
+    });
+  }
+
+  function put(x, y, alpha, t, p){
+    c.globalAlpha = alpha;
+    c.drawImage(digits[Math.floor(t*2+p)&1], x-step, y-step, step*2, step*2);
+  }
+
+  // spiral from a point down to the black hole's edge
+  function spiral(x, y, k){
+    const dx = x-W/2, dy = y-H/2;
+    const r = Math.hypot(dx,dy)*(1-k) + R*k;
+    const a = Math.atan2(dy,dx) + k*k*2.5;
+    return [W/2 + Math.cos(a)*r, H/2 + Math.sin(a)*r];
+  }
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let start = null;
+  function frame(now){
+    if(start === null) start = now - (still ? DONE*1000 : 0);
+    const t = (now-start)/1000;
+    c.clearRect(0,0,W,H);
+    const all = clamp((t-BEGIN)/(DONE-BEGIN));
+
+    if(t > BEGIN){
+      for(const d of dots){                 // the title itself
+        const k = clamp((all-d.delay)/.55), e = 1-Math.pow(1-k,3);
+        const sx = W/2 + Math.cos(d.a)*R*1.4, sy = H/2 + Math.sin(d.a)*R*.5;
+        const swirl = Math.sin(k*Math.PI)*R;
+        put(sx+(d.x-sx)*e + Math.cos(d.a+t)*swirl,
+            sy+(d.y-sy)*e + Math.sin(d.a+t)*swirl, k ? .95 : 0, t, d.p);
+      }
+      c.globalAlpha = .22*clamp((all-.7)/.3); // faint solid letters keep it readable
+      c.drawImage(solid, 0, 0);
+    }
+
+    const fade = clamp((t-DONE+1)/2);
+    if(fade > 0) for(let i=0; i<fall.length+join.length+feed.length; i++){
+      const type = i < fall.length ? 0 : i < fall.length+join.length ? 1 : 2;
+      const q = type===0 ? fall[i] : type===1 ? join[i-fall.length] : feed[i-fall.length-join.length];
+      const k = (t*q.speed + q.phase) % 1;
+      const alpha = Math.sin(k*Math.PI)*fade*.8;
+      const fx = Math.cos(q.a)*Math.max(W,H)*q.far, fy = Math.sin(q.a)*Math.max(W,H)*q.far;
+      let x, y;
+      if(type===0) [x,y] = spiral(q.d.x, q.d.y, k*k);
+      else if(type===1){
+        const e = 1-(1-k)*(1-k);
+        x = q.d.x + fx*.4*(1-e); y = q.d.y + fy*.4*(1-e);
+      } else [x,y] = spiral(W/2+fx, H/2+fy, k);
+      put(x, y, alpha, t, q.p);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  addEventListener('resize', build);
+  build();
+  requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
