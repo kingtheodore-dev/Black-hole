@@ -10,6 +10,11 @@ function showView(viewId) {
   clearAsciiTimers();
   stopDirectAudio();
 
+  // Gate full profile editor behind authentication or registration
+  if (viewId === 'editor' && (typeof activeSessionUsername === 'undefined' || !activeSessionUsername)) {
+    viewId = 'settings';
+  }
+
   document.querySelectorAll('.view-panel').forEach(el => {
     el.classList.remove('active');
   });
@@ -25,6 +30,40 @@ function showView(viewId) {
   } else if (viewId === 'search') {
     handleSearch();
   }
+}
+
+/**
+Renders the Settings view based on authentication state:
+unauthenticated users only see Log In or Create New Space;
+authenticated/registered users see Space Controls, Profile Editor access, and backups.
+ */
+function renderSettingsSessionState() {
+  const authGate = document.getElementById('authGateSection');
+  const authSettings = document.getElementById('authenticatedSettingsSection');
+  const sessionStatus = document.getElementById('sessionStatus');
+  const isLoggedIn = typeof activeSessionUsername !== 'undefined' && Boolean(activeSessionUsername);
+
+  if (authGate) {
+    authGate.style.display = isLoggedIn ? 'none' : 'block';
+  }
+  if (authSettings) {
+    authSettings.style.display = isLoggedIn ? 'block' : 'none';
+  }
+  if (sessionStatus) {
+    sessionStatus.textContent = isLoggedIn
+      ? 'Signed in as @' + activeSessionUsername
+      : 'Not signed in. Log in or create a new space to edit your profile.';
+  }
+}
+
+/**
+Logs out the active space session and returns to the auth gate.
+ */
+function logoutSpace() {
+  if (typeof activeSessionUsername !== 'undefined') {
+    activeSessionUsername = null;
+  }
+  showView('settings');
 }
 
 /**
