@@ -1,24 +1,204 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Part 2 - HTML Structure</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>persona.cs</title>
+  <link rel="stylesheet" href="1.style.css">
 </head>
 <body>
-    <header>
-        <h1>Welcome to Part 2</h1>
-    </header>
-    <main>
-        <section>
-            <h2>HTML Structure Overview</h2>
-            <p>This document contains the complete raw DOCTYPE HTML markup.</p>
-        </section>
-    </main>
-    <footer>
-        <p>&copy; 2026</p>
-    </footer>
-    <script src="ascii-engine.js"></script>
+
+  <header class="topbar">
+    <div class="brand-logo" onclick="goHome()">persona.cs</div>
+    <nav class="nav-actions">
+      <button class="btn" onclick="showView('search')">Search</button>
+      <button class="btn" onclick="showView('settings')">Settings</button>
+      <button class="btn" id="themeToggleBtn" onclick="toggleThemeMode()">Dark/Light</button>
+    </nav>
+  </header>
+
+  <main id="app">
+    <div id="view-profile" class="view-panel">
+      <div id="asciiBgStage">
+        <canvas id="asciiCanvas"></canvas>
+      </div>
+
+      <div class="profile-card-wrapper">
+        <div class="profile-card">
+          <div class="profile-identity-row">
+            <img id="profileAvatar" class="avatar-circular" src="" alt="Avatar">
+            <div class="name-audio-group">
+              <div class="title-line">
+                <span id="profileDisplayName" class="display-name"></span>
+                <button id="audioToggle" class="btn btn-icon-compact" onclick="toggleDirectAudio()" style="display:none;">
+                  Play Audio
+                </button>
+              </div>
+              <span id="profileUsernameHandle" class="username-handle"></span>
+            </div>
+          </div>
+
+          <p id="profileBio" class="bio-text"></p>
+
+          <div id="embeddedPlayer" class="embedded-player-container" style="display:none;"></div>
+
+          <div id="profileLinks" class="links-stack"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-search" class="view-panel">
+      <div class="panel-box">
+        <div class="panel-header">
+          <h2>Explore Spaces</h2>
+          <p>Index query for local persona repositories</p>
+        </div>
+        <div class="form-group">
+          <input type="text" id="searchInput" class="form-control" placeholder="Search usernames or display names..." oninput="handleSearch()">
+        </div>
+        <div id="searchResultsList" style="margin-top: 1rem;"></div>
+      </div>
+    </div>
+
+    <div id="view-settings" class="view-panel">
+      <div class="panel-box">
+        <div class="panel-header">
+          <h2>Control Panel</h2>
+          <p>Identity sessions, space creation, and state backups</p>
+        </div>
+
+        <div id="sessionStatus" style="margin-bottom: 1.5rem; font-family: var(--font-mono); font-size: 0.9rem;"></div>
+
+        <div id="loginFormSection">
+          <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">Log In &amp; Edit Space</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="loginUsername" class="form-control" placeholder="handle">
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="loginPassword" class="form-control" placeholder="••••••••">
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="loginToSpace()">Authenticate</button>
+          <div id="loginStatus" class="status-msg"></div>
+          <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: 1.5rem 0;">
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Create New Persona Space</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Generate an isolated user profile stage with credentials.</p>
+          <button class="btn" onclick="showView('create')">Open Creation Wizard</button>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: 1.5rem 0;">
+
+        <div>
+          <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Storage &amp; Backup Operations (v3)</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Export entire user registry to JSON or import from an external file.</p>
+          <div class="btn-row">
+            <button class="btn" onclick="exportDataBackup()">Export JSON</button>
+            <label class="btn" style="cursor: pointer;">
+              Import JSON <input type="file" id="importFileInput" style="display:none;" accept=".json" onchange="importDataBackup(event)">
+            </label>
+          </div>
+          <div id="backupStatus" class="status-msg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-create" class="view-panel">
+      <div class="panel-box">
+        <div class="panel-header">
+          <h2>Create New Space</h2>
+          <p>Register a unique identity identifier</p>
+        </div>
+        <div class="form-group">
+          <label>Desired Username</label>
+          <input type="text" id="createUsername" class="form-control" placeholder="alpha-numeric (e.g. cyber_user)">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="createPassword" class="form-control" placeholder="Password">
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" id="createPasswordConfirm" class="form-control" placeholder="Re-enter password">
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="handleCreateSpace()">Register Space</button>
+          <button class="btn" onclick="showView('settings')">Cancel</button>
+        </div>
+        <div id="createStatus" class="status-msg"></div>
+      </div>
+    </div>
+
+    <div id="view-editor" class="view-panel">
+      <div class="panel-box">
+        <div class="panel-header">
+          <h2>Space Profile Editor</h2>
+          <p id="editorSpaceTarget">Configuring Persona</p>
+        </div>
+
+        <div class="form-group">
+          <label>Display Name</label>
+          <input type="text" id="editDisplayName" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label>Bio</label>
+          <textarea id="editBio" class="form-control"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Avatar Portrait (Image File)</label>
+            <input type="file" id="editAvatarFile" class="form-control" accept="image/*" onchange="handleImageUpload(event, 'avatar')">
+          </div>
+          <div class="form-group">
+            <label>ASCII Canvas Art (Separate / Fallback)</label>
+            <input type="file" id="editAsciiFile" class="form-control" accept="image/*" onchange="handleImageUpload(event, 'ascii')">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Audio URL (Direct .mp3/.wav or Spotify Embed URL)</label>
+            <input type="text" id="editMusicUrl" class="form-control" placeholder="https://.../track.mp3 or spotify track link">
+          </div>
+          <div class="form-group">
+            <label>Default Space Theme</label>
+            <select id="editTheme" class="form-control">
+              <option value="dark">Dark Theme</option>
+              <option value="light">Light Theme</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin: 1.5rem 0;">
+          <label style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">
+            Custom Hyperlinks
+          </label>
+          <div id="linksBuilderStack" style="margin-top: 0.5rem;"></div>
+          <button class="btn" style="margin-top: 0.5rem;" onclick="addLinkBuilderRow()">+ Add Link Button</button>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveSpaceChanges()">Save Changes</button>
+          <button class="btn" onclick="previewCurrentActiveSpace()">View My Space</button>
+          <button class="btn btn-danger" onclick="deleteActiveSpace()" style="margin-left: auto;">Delete This Space</button>
+        </div>
+        <div id="editorStatus" class="status-msg"></div>
+      </div>
+    </div>
+  </main>
+
+  <audio id="html5AudioPlayer" loop preload="none"></audio>
+
+  <script src="3.ascii.js"></script>
+  <script src="4.link.js"></script>
+  <script src="5.media.js"></script>
+  <script src="6.browser.js"></script>
 </body>
 </html>
