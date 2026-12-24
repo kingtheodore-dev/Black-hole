@@ -1,52 +1,109 @@
-/**
- * MediaController & SHA-256 Authentication System
- */
+(() => {
+  const SAFE_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
 
-async function sha256(message) {
-    const msgBuffer = new TextEncoder().encode(message);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
+  function normalizeUrl(rawUrl) {
+    const trimmed = String(rawUrl || "").trim();
+    if (!trimmed) return "";
+    const withScheme = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
 
-class AuthService {
-    constructor(storedHash) {
-        this.storedHash = storedHash;
+    try {
+      const parsed = new URL(withScheme);
+      return SAFE_PROTOCOLS.has(parsed.protocol) ? parsed.href : "";
+    } catch {
+      return "";
     }
+  }
 
-    async authenticate(password) {
-        const hash = await sha256(password);
-        return hash === this.storedHash;
+  function sanitizeLinks(links) {
+    if (!Array.isArray(links)) return [];
+    return links
+      .map((item) => ({
+        label: String(item?.label || "").trim().slice(0, 60),
+        url: normalizeUrl(item?.url),
+      }))
+      .filter((item) => item.label && item.url);
+  }
+
+  function renderProfileLinks(containerId, links) {
+    const container = document.getElementById(containerId || "profileLinks");
+    if (!container) return;
+
+    const cleanLinks = sanitizeLinks(links);
+    container.innerHTML = "";
+    container.classList.add("links-grid");
+
+    for (const link of cleanLinks) {
+      const anchor = document.createElement("a");
+      anchor.className = "link-chip";
+      anchor.href = link.url;
+      anchor.textContent = link.label;
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
+      container.appendChild(anchor);
     }
-}
+  }
 
-class MediaController {
-    constructor(authService) {
-        this.authService = authService;
-        this.isAuthenticated = false;
-        this.isPlaying = false;
-        this.currentTrack = null;
-    }
+  function createBuilderRow(link = { label: "", url: "" }) {
+    const row = document.createElement("div");
+    row.className = "link-item";
 
-    async login(password) {
-        this.isAuthenticated = await this.authService.authenticate(password);
-        return this.isAuthenticated;
-    }
+    const labelInput = document.createElement("input");
+    labelInput.type = "text";
+    labelInput.className = "form-control link-label-input";
+    labelInput.placeholder = "Label (e.g. GitHub)";
+    labelInput.value = link.label || "";
 
-    play(track) {
-        if (!this.isAuthenticated) {
-            throw new Error("Authentication required to control media.");
-        }
-        this.currentTrack = track;
-        this.isPlaying = true;
-    }
+    const urlInput = document.createElement("input");
+    urlInput.type = "url";
+    urlInput.className = "form-control link-url-input";
+    urlInput.placeholder = "https://example.com";
+    urlInput.value = link.url || "";
 
-    pause() {
-        if (!this.isAuthenticated) {
-            throw new Error("Authentication required to control media.");
-        }
-        this.isPlaying = false;
-    }
-}
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "mini-del";
+    delBtn.textContent = "Remove";
+    delBtn.addEventListener("click", () => row.remove());
 
-export { sha256, AuthService, MediaController };
+    row.append(labelInput, urlInput, delBtn);
+    return row;
+  }
+
+  function renderLinksBuilder(containerId, links = []) {
+    const container = document.getElementById(containerId || "linksBuilderStack");
+    if (!container) return;
+    container.innerHTML = "";
+    sanitizeLinks(links).forEach((link) => {
+      container.appendChild(createBuilderRow(link));
+    });
+  }
+
+  function collectLinksFromBuilder(containerId) {
+    const container = document.getElementById(containerId || "linksBuilderStack");
+    if (!container) return [];
+
+    const rows = Array.from(container.querySelectorAll(".link-item"));
+    return sanitizeLinks(
+      rows.map((row) => ({
+        label: row.querySelector(".link-label-input")?.value,
+        url: row.querySelector(".link-url-input")?.value,
+      }))
+    );
+  }
+
+  window.addLinkBuilderRow = function addLinkBuilderRow(link) {
+    const container = document.getElementById("linksBuilderStack");
+    if (!container) return;
+    container.appendChild(createBuilderRow(link));
+  };
+
+  window.PersonaLinks = {
+    normalizeUrl,
+    sanitizeLinks,
+    renderProfileLinks,
+    renderLinksBuilder,
+    collectLinksFromBuilder,
+  };
+})();
