@@ -69,41 +69,53 @@
 
         <div id="sessionStatus" style="margin-bottom: 1.5rem; font-family: var(--font-mono); font-size: 0.9rem;"></div>
 
-        <div id="loginFormSection">
-          <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">Log In &amp; Edit Space</h3>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Username</label>
-              <input type="text" id="loginUsername" class="form-control" placeholder="handle">
+        <div id="authGateSection">
+          <div id="loginFormSection">
+            <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">Log In</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="loginUsername" class="form-control" placeholder="handle">
+              </div>
+              <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" class="form-control" placeholder="••••••••">
+              </div>
             </div>
-            <div class="form-group">
-              <label>Password</label>
-              <input type="password" id="loginPassword" class="form-control" placeholder="••••••••">
+            <button class="btn btn-primary" onclick="loginToSpace()">Log In</button>
+            <div id="loginStatus" class="status-msg"></div>
+            <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: 1.5rem 0;">
+          </div>
+
+          <div style="margin-bottom: 1.5rem;">
+            <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">New Here?</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Choose a username and password to claim your own space.</p>
+            <button class="btn" onclick="showView('create')">Create New Space</button>
+          </div>
+        </div>
+
+        <div id="authenticatedSettingsSection" style="display:none;">
+          <div style="margin-bottom: 1.5rem;">
+            <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Space Controls</h3>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="showView('editor')">Open Profile Editor</button>
+              <button class="btn" onclick="logoutSpace()">Log Out</button>
             </div>
           </div>
-          <button class="btn btn-primary" onclick="loginToSpace()">Authenticate</button>
-          <div id="loginStatus" class="status-msg"></div>
+
           <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: 1.5rem 0;">
-        </div>
 
-        <div style="margin-bottom: 1.5rem;">
-          <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Create New Persona Space</h3>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Generate an isolated user profile stage with credentials.</p>
-          <button class="btn" onclick="showView('create')">Open Creation Wizard</button>
-        </div>
-
-        <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: 1.5rem 0;">
-
-        <div>
-          <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Storage &amp; Backup Operations (v3)</h3>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Export entire user registry to JSON or import from an external file.</p>
-          <div class="btn-row">
-            <button class="btn" onclick="exportDataBackup()">Export JSON</button>
-            <label class="btn" style="cursor: pointer;">
-              Import JSON <input type="file" id="importFileInput" style="display:none;" accept=".json" onchange="importDataBackup(event)">
-            </label>
+          <div>
+            <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Storage &amp; Backup Operations (v3)</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Export entire user registry to JSON or import from an external file.</p>
+            <div class="btn-row">
+              <button class="btn" onclick="exportDataBackup()">Export JSON</button>
+              <label class="btn" style="cursor: pointer;">
+                Import JSON <input type="file" id="importFileInput" style="display:none;" accept=".json" onchange="importDataBackup(event)">
+              </label>
+            </div>
+            <div id="backupStatus" class="status-msg"></div>
           </div>
-          <div id="backupStatus" class="status-msg"></div>
         </div>
       </div>
     </div>
