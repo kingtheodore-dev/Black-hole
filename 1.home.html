@@ -40,7 +40,6 @@
       align-items: center;
       overflow-x: hidden;
     }
-    /* ACCESSIBLE FOCUS STATES */
     button:focus-visible,
     a:focus-visible,
     input:focus-visible,
@@ -110,7 +109,7 @@
     .app {
       width: 100%;
       max-width: 480px;
-      padding: 60px 14px 28px;
+      padding: 64px 14px 28px;
       position: relative;
       z-index: 10;
     }
@@ -128,7 +127,7 @@
       height: 0;
       overflow: hidden;
       opacity: 0;
-      transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+      transition: height 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -143,7 +142,7 @@
     .ascii-bg-stage.revealed {
       height: 320px;
       opacity: 1;
-      margin-bottom: -48px;
+      margin-bottom: -24px;
     }
     #asciiCanvas {
       width: 100%;
@@ -232,52 +231,52 @@
     }
     .msg.err { color: var(--danger); }
     .msg.ok { color: var(--ok); }
-    /* PROFILE CARD */
+    /* PROFILE CARD (matte, no cover photo, smooth slide-up) */
     .profile-card {
       position: relative;
       z-index: 2;
       padding: 0;
       overflow: hidden;
-      background: rgba(19, 23, 34, 0.94);
+      background: rgba(19, 23, 34, 0.96);
       backdrop-filter: blur(10px);
+      transform: translateY(28px);
+      opacity: 0;
+      animation: cardSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes cardSlideUp {
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
     }
     [data-theme="light"] .profile-card {
-      background: rgba(255, 255, 255, 0.95);
-    }
-    .cover {
-      width: 100%;
-      height: 145px;
-      object-fit: cover;
-      background: var(--surface-2);
-      display: block;
+      background: rgba(255, 255, 255, 0.96);
     }
     .profile-body {
-      padding: 14px 18px 18px;
+      padding: 20px 18px 18px;
     }
     /* HEADER LAYOUT: AVATAR, NAME, AND MUSIC TOGGLE BUTTON */
     .profile-header-row {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-top: -36px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .avatar {
-      width: 76px;
-      height: 76px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       object-fit: cover;
-      border: 4px solid var(--surface);
+      border: 3px solid var(--border);
       background: var(--surface-2);
       flex-shrink: 0;
     }
     .header-identity {
       flex: 1;
       min-width: 0;
-      padding-top: 24px;
     }
     .display-name {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 800;
       line-height: 1.2;
       overflow: hidden;
@@ -296,7 +295,6 @@
       font-weight: 600;
     }
     .music-toggle-btn {
-      margin-top: 22px;
       flex-shrink: 0;
       width: 42px;
       height: 42px;
@@ -501,8 +499,7 @@
         <div id="asciiBgStage" class="ascii-bg-stage" aria-hidden="true">
           <canvas id="asciiCanvas"></canvas>
         </div>
-        <div class="card profile-card">
-          <img id="pubCover" class="cover" alt="Cover photo" />
+        <div class="card profile-card" id="profileCard">
           <div class="profile-body">
             <div class="profile-header-row">
               <img id="pubAvatar" class="avatar" alt="Avatar" />
@@ -589,8 +586,6 @@
       <textarea id="editBio" placeholder="Write something about yourself..." maxlength="500"></textarea>
       <label for="editAvatarFile">Profile Picture (Avatar)</label>
       <input type="file" id="editAvatarFile" accept="image/*" onchange="handleImageUpload(event, 'avatar')" />
-      <label for="editCoverFile">Cover Image</label>
-      <input type="file" id="editCoverFile" accept="image/*" onchange="handleImageUpload(event, 'cover')" />
       <label for="editAsciiFile">ASCII Portrait Image (Separate from Avatar)</label>
       <input type="file" id="editAsciiFile" accept="image/*" onchange="handleImageUpload(event, 'asciiImage')" />
       <label for="editMusic">Music URL (Spotify link or direct .mp3 URL)</label>
@@ -627,7 +622,7 @@
       </div>
     </footer>
   </main>
-<!-- INFO MODAL -->
+  <!-- INFO MODAL -->
   <div id="infoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
     <div class="modal-card">
       <h2 id="infoModalTitle">Info</h2>
@@ -647,14 +642,6 @@
         "<rect width='200' height='200' fill='#1b2030'/>" +
         "<circle cx='100' cy='78' r='36' fill='#39435c'/>" +
         "<path d='M36 178c8-36 36-52 64-52s56 16 64 52' fill='#39435c'/></svg>"
-      );
-    const FALLBACK_COVER =
-      "data:image/svg+xml;utf8," +
-      encodeURIComponent(
-        "<svg xmlns='http://www.w3.org/2000/svg' width='600' height='200'>" +
-        "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
-        "<stop stop-color='#182032'/><stop offset='1' stop-color='#2a334a'/></linearGradient></defs>" +
-        "<rect width='600' height='200' fill='url(#g)'/></svg>"
       );
     const BANNED_USERNAMES = [
       "admin", "root", "system", "support", "moderator", "official", "pcs", "personacs",
@@ -680,7 +667,6 @@
     let editingUser = "";
     let draftLinks = [];
     let draftAvatar = "";
-    let draftCover = "";
     let draftAsciiImage = "";
     let revealTimeout = null;
     let asciiRafId = null;
@@ -689,6 +675,7 @@
     let resizeTimer = null;
     let activeAudioEl = null;
     let musicPanelOpen = false;
+
     function loadUsers() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -742,7 +729,6 @@
       try {
         const u = new URL(rawUrl);
         if (!/(^|\.)open\.spotify\.com$/i.test(u.hostname)) return "";
-        // Strip optional locale prefixes like /intl-en/ or /intl-pt-br/
         let path = u.pathname.replace(/^\/intl-[a-z]{2}(?:-[a-z]{2,4})?\//i, "/");
         if (!/^\/embed\//i.test(path)) {
           path = "/embed" + (path.startsWith("/") ? path : "/" + path);
@@ -794,6 +780,13 @@
       const cur = document.documentElement.getAttribute("data-theme");
       setTheme(cur === "light" ? "dark" : "light");
     }
+    function replayCardAnimation() {
+      const card = document.getElementById("profileCard");
+      if (!card) return;
+      card.style.animation = "none";
+      void card.offsetWidth;
+      card.style.animation = "";
+    }
     function showView(name) {
       ["profile", "search", "settings", "create", "edit"].forEach(v => {
         const el = document.getElementById("view-" + v);
@@ -805,7 +798,9 @@
       if (navHome) navHome.classList.toggle("active", name === "profile");
       if (navSearch) navSearch.classList.toggle("active", name === "search");
       if (navSettings) navSettings.classList.toggle("active", name === "settings" || name === "create");
-      if (name !== "profile") {
+      if (name === "profile") {
+        replayCardAnimation();
+      } else {
         clearAsciiTimers();
       }
     }
@@ -820,7 +815,6 @@
       document.getElementById("pubBio").textContent =
         "Search for a username or open Settings to claim your own fresh PCS space.";
       document.getElementById("pubVisits").textContent = "0";
-      document.getElementById("pubCover").src = FALLBACK_COVER;
       document.getElementById("pubAvatar").src = FALLBACK_AVATAR;
       document.getElementById("pubLinks").innerHTML = "";
       resetMusicPlayer();
@@ -852,7 +846,6 @@
     function buildAsciiLines(img, cols = 120) {
       const natW = img.naturalWidth || img.width || 1;
       const natH = img.naturalHeight || img.height || 1;
-      // Typical monospace character cell is taller than it is wide (~0.52 width/height)
       const charAspect = 0.52;
       const rows = Math.max(16, Math.min(80, Math.round(cols * (natH / natW) * charAspect)));
       const off = document.createElement("canvas");
@@ -951,7 +944,7 @@
         };
         img.onerror = () => clearAsciiTimers();
         img.src = dataUrl;
-      }, 350);
+      }, 300);
     }
     window.addEventListener("resize", () => {
       if (resizeTimer) clearTimeout(resizeTimer);
@@ -1034,8 +1027,7 @@
       }
       syncMusicButton();
     }
-    //
-    ==========================================
+    // ==========================================
     // PUBLIC PROFILE
     // ==========================================
     function openPublicProfile(username, countVisit = true) {
@@ -1057,7 +1049,6 @@
       document.getElementById("pubName").textContent = profile.displayName || key;
       document.getElementById("pubBio").textContent = profile.bio || "";
       document.getElementById("pubVisits").textContent = profile.visits || 0;
-      document.getElementById("pubCover").src = profile.cover || FALLBACK_COVER;
       document.getElementById("pubAvatar").src = profile.avatar || FALLBACK_AVATAR;
       const linksEl = document.getElementById("pubLinks");
       linksEl.innerHTML = "";
@@ -1118,7 +1109,6 @@
         displayName: u,
         bio: "",
         avatar: "",
-        cover: "",
         asciiImage: "",
         music: "",
         theme: "dark",
@@ -1156,7 +1146,6 @@
       if (!profile) return;
       editingUser = u;
       draftAvatar = profile.avatar || "";
-      draftCover = profile.cover || "";
       draftAsciiImage = profile.asciiImage || "";
       draftLinks = Array.isArray(profile.links) ? profile.links.map(x => ({ ...x })) : [];
       document.getElementById("editHandle").textContent = u;
@@ -1178,7 +1167,7 @@
       if (file.size > 10 * 1024 * 1024) {
         return setMsg("editMsg", "Image is too large (max 10 MB).", "err");
       }
-      const maxWidth = target === "cover" ? 1000 : 420;
+      const maxWidth = 420;
       const reader = new FileReader();
       reader.onerror = () => setMsg("editMsg", "Could not read image file.", "err");
       reader.onload = () => {
@@ -1192,10 +1181,8 @@
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           const compressed = canvas.toDataURL("image/jpeg", 0.82);
           if (target === "avatar") draftAvatar = compressed;
-          else if (target === "cover") draftCover = compressed;
           else if (target === "asciiImage") draftAsciiImage = compressed;
-          const label =
-            target === "avatar" ? "Avatar" : target === "cover" ? "Cover" : "ASCII image";
+          const label = target === "avatar" ? "Avatar" : "ASCII image";
           setMsg("editMsg", label + " ready — click Save Changes.", "ok");
         };
         img.src = reader.result;
@@ -1249,7 +1236,6 @@
       cur.music = rawMusic ? safeUrl(rawMusic) : "";
       cur.theme = document.getElementById("editTheme").value;
       cur.avatar = draftAvatar;
-      cur.cover = draftCover;
       cur.asciiImage = draftAsciiImage;
       cur.links = draftLinks;
       users[editingUser] = cur;
@@ -1276,8 +1262,7 @@
       activeViewUser = "";
       goHome();
     }
-    //
-    ==========================================
+    // ==========================================
     // BACKUP & RESTORE (Export / Import JSON)
     // ==========================================
     function exportAllData() {
@@ -1334,4 +1319,3 @@
   </script>
 </body>
 </html>
-    
