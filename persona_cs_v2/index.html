@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0b0d"><meta name="description" content="A customizable personal space for your links, media, and identity.">
+  <meta property="og:type" content="website"><meta property="og:title" content="Persona CS — Persona Space">
+  <title>Persona CS — Persona Space</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="ascii-canvas" aria-hidden="true"></canvas>
+  <div class="shell">
+    <header class="topbar"><a class="brand" href="#home" aria-label="Persona CS home">PCS</a>
+      <nav class="nav" aria-label="Main navigation"><button data-route="home" class="nav-btn active">Home</button><button data-route="search" class="nav-btn">Explore</button><button data-route="settings" class="nav-btn">Settings</button></nav>
+    </header>
+    <main>
+      <section id="route-home" class="route active">
+        <article class="profile-card">
+          <div class="identity"><img id="avatar" class="avatar" alt="Profile avatar"><div class="identity-copy"><h1 id="display-name">Persona Space</h1><p id="handle">@persona</p></div></div>
+          <p id="bio" class="bio"></p>
+          <div class="stats"><div><strong id="link-count">0</strong><span>LINKS</span></div><div><strong id="profile-status">Available</strong><span>STATUS</span></div></div>
+          <div class="actions"><button id="share-btn" class="button secondary">Copy profile link</button><a id="contact-btn" class="button primary hidden" href="#">Contact</a></div>
+        </article>
+        <section><div id="public-links" class="link-list"></div><p id="empty-links" class="empty">No links added yet.</p></section>
+        <section id="public-gallery-section" class="card hidden"><h2>Gallery</h2><div id="public-gallery" class="gallery"></div></section>
+        <section id="public-audio-section" class="card hidden"><h2>Music</h2><div id="public-audio"></div></section>
+      </section>
+      <section id="route-search" class="route"><article class="card"><h2>Explore</h2><label for="search-input">Search saved local profiles</label><input id="search-input" class="input" type="search" placeholder="Search names, handles, bios"><p class="muted small">Local preview only. A public directory needs a connected backend.</p><div id="search-results" class="link-list"></div></article></section>
+      <section id="route-settings" class="route"><form id="profile-form" class="card editor">
+        <div class="section-head"><div><p class="eyebrow">PERSONA CONTROL</p><h2>Profile settings</h2></div><span class="local-tag">LOCAL PREVIEW</span></div>
+        <section class="editor-section"><h3>Identity</h3><label>Avatar<input id="avatar-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="input"></label><img id="avatar-preview" class="avatar-preview" alt="Avatar preview"><label>Display name<input id="name-input" class="input" maxlength="60" required></label><label>Username<input id="handle-input" class="input" maxlength="24" pattern="[A-Za-z0-9_-]+" required><small class="muted">Letters, numbers, underscores, and hyphens.</small></label><label>Bio<textarea id="bio-input" class="input" rows="3" maxlength="240"></textarea></label><label>Status<input id="status-input" class="input" maxlength="24"></label></section>
+        <section class="editor-section"><h3>Contact</h3><label class="check"><input id="contact-enabled" type="checkbox"> Show contact button</label><label>Contact method<select id="contact-type" class="input"><option value="email">Email</option><option value="website">Website</option><option value="instagram">Instagram</option></select></label><label>Contact value<input id="contact-value" class="input" placeholder="name@example.com"></label></section>
+        <section class="editor-section"><h3>Appearance</h3><label>Theme<select id="theme-input" class="input"><option value="obsidian">Obsidian</option><option value="midnight">Midnight Blue</option><option value="paper">Paper</option></select></label><label class="check"><input id="ascii-toggle" type="checkbox"> Animated ASCII background</label></section>
+        <section class="editor-section"><h3>Custom links</h3><div class="inline-fields"><input id="link-title-input" class="input" placeholder="Link title"><input id="link-url-input" class="input" placeholder="https://example.com"><button id="add-link-btn" class="button secondary" type="button">Add</button></div><div id="editor-links" class="editor-list"></div></section>
+        <section class="editor-section"><h3>Gallery</h3><label>Add images<input id="gallery-input" class="input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label><p class="muted small">Local preview stores compressed images in this browser. Cloud storage will be needed for public sharing.</p><div id="editor-gallery" class="gallery"></div></section>
+        <section class="editor-section"><h3>Music</h3><label>Spotify or YouTube URL<input id="music-input" class="input" type="url" placeholder="https://..."></label></section>
+        <div class="form-actions"><button class="button primary" type="submit">Save changes</button><button id="export-btn" class="button secondary" type="button">Export backup</button><label class="button secondary file-button">Import backup<input id="import-input" type="file" accept="application/json" hidden></label><button id="reset-btn" class="button danger" type="button">Reset local profile</button></div>
+      </form></section>
+    </main>
+    <footer class="footer">Persona CS · Custom spaces, one identity at a time.</footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body></html>

@@ -1,0 +1,16 @@
+const $ = id => document.getElementById(id);
+export function renderProfile(profile) {
+  $("display-name").textContent=profile.name; $("handle").textContent=`@${profile.handle}`; $("bio").textContent=profile.bio;
+  $("avatar").src=profile.avatarUrl || makeAvatar(profile.name); $("profile-status").textContent=profile.status || "Available";
+  $("link-count").textContent=String(profile.links.length);
+  const list=$("public-links");list.replaceChildren();
+  for(const item of profile.links){const a=document.createElement("a");a.className="link-card";a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=item.title;const arrow=document.createElement("span");arrow.textContent="↗";arrow.setAttribute("aria-hidden","true");a.append(arrow);list.append(a);}
+  $("empty-links").classList.toggle("hidden",profile.links.length>0);
+  const gallery=$("public-gallery");gallery.replaceChildren();for(const src of profile.gallery){const img=document.createElement("img");img.src=src;img.alt="Profile gallery image";gallery.append(img);}$("public-gallery-section").classList.toggle("hidden",!profile.gallery.length);
+  const music=$("public-audio");music.replaceChildren();const embed=musicEmbed(profile.musicUrl);if(embed){const frame=document.createElement("iframe");frame.src=embed;frame.title="Embedded music player";frame.loading="lazy";frame.allow="autoplay; encrypted-media; picture-in-picture";frame.referrerPolicy="strict-origin-when-cross-origin";frame.width="100%";frame.height="152";frame.style.border="0";music.append(frame);}$("public-audio-section").classList.toggle("hidden",!embed);
+  const contact=$("contact-btn");const href=contactHref(profile.contact);contact.classList.toggle("hidden",!href);if(href){contact.href=href;contact.textContent="Contact";contact.target=href.startsWith("http")?"_blank":"_self";contact.rel="noopener noreferrer";}
+}
+function makeAvatar(name){const initials=String(name||"P").trim().slice(0,2).toUpperCase();return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#282832"/><text x="50" y="58" text-anchor="middle" font-size="34" fill="#eee" font-family="Arial">${initials.replace(/[<>&]/g,"")}</text></svg>`)}`;}
+function contactHref(c){if(!c?.enabled||!c.value)return "";if(c.type==="email")return /^\S+@\S+\.\S+$/.test(c.value)?`mailto:${c.value}`:"";if(c.type==="website")return safeUrl(c.value);if(c.type==="instagram"){const user=c.value.replace(/^@/,"");return /^[A-Za-z0-9._]{1,30}$/.test(user)?`https://instagram.com/${user}`:"";}return "";}
+function safeUrl(raw){try{const u=new URL(raw);return ["http:","https:"].includes(u.protocol)?u.href:"";}catch{return "";}}
+function musicEmbed(raw){try{const u=new URL(raw);if(u.hostname.endsWith("youtube.com")){const id=u.searchParams.get("v");return id?`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`:"";}if(u.hostname==="youtu.be"){const id=u.pathname.slice(1);return id?`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`:"";}if(u.hostname==="open.spotify.com"){const p=u.pathname.split("/").filter(Boolean);return p.length>=2?`https://open.spotify.com/embed/${p[0]}/${encodeURIComponent(p[1])}`:"";}return "";}catch{return "";}}
