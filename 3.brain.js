@@ -1,4 +1,9 @@
 import { createMediaController, readImageAsDataUrl } from "./3.d.media.js";
+import * as auth from "./4.auth.js";
+import * as db from "./5.database.js";
+import * as config from "./6.config.js";
+import * as ascii from "./7.ascii.js";
+
 /* ==========================================================================
    PCS — 3.brain.js (Part 1/3: State, Helpers, Icons & Backdrop)
    ========================================================================== */
