@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCS — Persona Space</title>
+  <link rel="stylesheet" href="2.css" />
+</head>
+<body data-view="home">
+  <!-- True background ASCII layer (stacked behind UI cards in 2.css) -->
+  <div id="ascii-bg" class="ascii-bg-layer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <header class="top-nav">
+      <div class="brand">PCS</div>
+      <nav class="nav-tabs" aria-label="Primary">
+        <button type="button" class="nav-tab is-active" data-nav="home">Home</button>
+        <button type="button" class="nav-tab" data-nav="search">Search</button>
+        <button type="button" class="nav-tab" data-nav="settings">Settings</button>
+      </nav>
+    </header>
+
+    <!-- HOME VIEW -->
+    <main id="view-home" class="view is-active" aria-label="Profile Home">
+      <section class="profile-card">
+        <div class="profile-header">
+          <img
+            id="profile-avatar"
+            class="profile-avatar profile-avatar--lg"
+            src=""
+            alt="Profile avatar"
+          />
+          <div class="profile-identity">
+            <h1 id="profile-name" class="profile-name">b_xesion</h1>
+            <span id="profile-handle" class="profile-handle">@ob_xesion</span>
+          </div>
+          <button
+            type="button"
+            id="quick-frame-btn"
+            class="icon-btn"
+            aria-label="Toggle frame"
+          >[ ]</button>
+        </div>
+
+        <p id="profile-bio" class="profile-bio">
+          Modular 7-layer persona space. Solid UI vs. naked ASCII data layer.
+        </p>
+
+        <!-- Stats Row -->
+        <div class="stats-grid" role="group" aria-label="Profile stats">
+          <div class="stat-box">
+            <span id="stat-views" class="stat-value">0</span>
+            <span class="stat-label">VIEWS</span>
+          </div>
+          <div class="stat-box">
+            <span id="stat-links" class="stat-value" data-link-count="0">0</span>
+            <span class="stat-label">LINKS</span>
+          </div>
+          <div class="stat-box">
+            <span id="stat-status" class="stat-value">Online</span>
+            <span class="stat-label">STATUS</span>
+          </div>
+        </div>
+
+        <!-- Primary Actions: Share Link + Dynamic Contact Me -->
+        <div class="action-row">
+          <button type="button" id="share-link-btn" class="btn btn-secondary">
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98" />
+              </svg>
+            </span>
+            <span>Share Link</span>
+          </button>
+
+          <a
+            id="contact-me-btn"
+            class="btn btn-primary is-hidden"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-contact-channel="email"
+          >
+            <span id="contact-me-icon" class="btn-icon" aria-hidden="true">
+              <!-- Email default icon; 3.brain.js swaps for email / whatsapp / instagram -->
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6 9-6" />
+              </svg>
+            </span>
+            <span id="contact-me-label">Contact Me</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Dynamic Custom Links (populated by 3.brain.js; empty by default) -->
+      <section class="links-section" aria-label="Links">
+        <div id="custom-links-list" class="links-list"></div>
+        <p id="custom-links-empty" class="empty-state">No custom links added yet.</p>
+      </section>
+    </main>
+
+    <!-- SEARCH VIEW -->
+    <main id="view-search" class="view" aria-label="Search">
+      <section class="card">
+        <label class="field-label" for="search-input">Search links</label>
+        <input id="search-input" class="input" type="search" placeholder="Filter saved links..." />
+        <div id="search-results" class="links-list"></div>
+      </section>
+    </main>
+
+    <!-- SETTINGS VIEW -->
+    <main id="view-settings" class="view" aria-label="System Settings">
+      <form id="settings-form" class="card settings-form">
+        <h2 class="section-title">System Settings</h2>
+
+        <div class="field-group">
+          <label class="field-label" for="theme-select">Active Theme</label>
+          <select id="theme-select" class="input">
+            <option value="obsidian-dark">Obsidian Dark</option>
+          </select>
+        </div>
+
+        <div class="toggle-group">
+          <label class="check-row">
+            <input type="checkbox" id="toggle-ascii-bg" checked />
+            <span>Enable ASCII Background Layer</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="toggle-physics" />
+            <span>Enable Interactive Physics</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="toggle-magnetic" checked />
+            <span>Enable Magnetic Buttons</span>
+          </label>
+        </div>
+
+        <hr class="divider" />
+
+        <h3 class="subsection-title">Edit Profile</h3>
+        <div class="field-group">
+          <label class="field-label" for="input-display-name">Display Name</label>
+          <input id="input-display-name" class="input" type="text" placeholder="Display name" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="input-handle">Handle</label>
+          <input id="input-handle" class="input" type="text" placeholder="@handle" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="input-bio">Bio</label>
+          <textarea id="input-bio" class="input textarea" rows="3"></textarea>
+        </div>
+
+        <!-- Contact Me Button Configuration -->
+        <div class="contact-settings">
+          <h3 class="subsection-title">Contact Me Button</h3>
+          <label class="check-row">
+            <input type="checkbox" id="toggle-contact-btn" />
+            <span>Show Contact Me button on Home</span>
+          </label>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="contact-channel-select">Method</label>
+              <select id="contact-channel-select" class="input">
+                <option value="email">Email</option>
+                <option value="whatsapp">WhatsApp</option>
+                <option value="instagram">Instagram</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="contact-value-input">Address / Link</label>
+              <input
+                id="contact-value-input"
+                class="input"
+                type="text"
+                placeholder="you@example.com or https://..."
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="media-triggers">
+  <label for="audio-file-input" class="btn btn-secondary">Upload Audio</label>
+  <input id="audio-file-input" type="file" accept="audio/*" hidden />
+  <button id="audio-play-toggle" type="button" class="btn btn-secondary">Play</button>
+  <span id="audio-file-name" class="media-filename"></span>
+
+  <label for="gallery-file-input" class="btn btn-secondary">Add Gallery</label>
+  <input id="gallery-file-input" type="file" accept="image/*" multiple hidden />
+</div>
+
+<div class="stream-audio-row">
+  <input
+    id="stream-audio-url"
+    type="url"
+    placeholder="Paste Spotify, SoundCloud, or YouTube link"
+    autocomplete="off"
+  />
+  <button id="stream-audio-apply" type="button" class="btn btn-secondary">Set Stream</button>
+</div>
+
+<div id="audio-player-host" class="media-player-host"></div>
+<div id="gallery-preview-strip" class="gallery-preview-strip"></div>
+
+
+        <!-- Dynamic Custom Link Manager -->
+        <section class="link-manager" aria-label="Custom Links Manager">
+          <h3 class="subsection-title">Custom Links</h3>
+          <div class="link-inputs">
+            <input id="new-link-title" class="input" type="text" placeholder="Link name" />
+            <input id="new-link-url" class="input" type="url" placeholder="https://example.com" />
+            <button type="button" id="add-link-btn" class="btn btn-secondary">+ Add Link</button>
+          </div>
+
+          <!-- Items rendered with pencil (edit) and trash (delete) actions in 3.brain.js -->
+          <ul id="custom-links-editor" class="editor-list"></ul>
+        </section>
+
+        <div class="form-actions">
+          <button type="submit" id="save-settings-btn" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <button type="button" class="footer-link" data-modal="privacy">Privacy</button>
+      <button type="button" class="footer-link" data-modal="terms">Terms</button>
+      <button type="button" class="footer-link" data-modal="more">More from us</button>
+    </footer>
+  </div>
+
+  <!-- Info Modal -->
+  <dialog id="info-modal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Details</h3>
+        <button type="button" id="modal-close-btn" class="icon-btn" aria-label="Close">×</button>
+      </div>
+      <p id="modal-body" class="modal-body"></p>
+    </div>
+  </dialog>
+
+  <!-- Toast feedback for Share Link / Save -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="3.brain.js"></script>
+</body>
+</html>
