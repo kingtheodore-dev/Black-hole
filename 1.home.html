@@ -59,8 +59,7 @@
         </div>
 
         <!-- Solid Animated Profile Card -->
-        <article class="card profile-card" id="profileCard"> 
-          
+        <article class="card profile-card" id="profileCard">
 
           <div class="profile-body">
             <!-- Avatar (Slide-in target 1) -->
@@ -184,6 +183,7 @@
         <!-- Profile Data Editor (Unlocked when authenticated) -->
         <form id="profileEditorForm" class="settings-group hidden" onsubmit="saveProfile(event)">
           <h3 class="sub-title">Edit Profile</h3>
+
           <label for="editName" class="field-label">Display Name</label>
           <input type="text" id="editName" class="text-input" />
 
@@ -193,14 +193,40 @@
           <label for="editBio" class="field-label">Bio</label>
           <textarea id="editBio" class="text-input" rows="3"></textarea>
 
-          <label for="editCoverUrl" class="field-label">Cover Image URL</label>
-          <input type="url" id="editCoverUrl" class="text-input" />
+          <!-- Cover Image (Gallery Upload + Shortened URL) -->
+          <label for="editCoverUrl" class="field-label">Cover / ASCII Source Image</label>
+          <div class="input-with-upload">
+            <input type="file" id="uploadCoverFile" accept="image/*" class="hidden-file-input" onchange="handleImageUpload(this, 'editCoverUrl')" />
+            <button type="button" class="btn secondary-btn upload-btn" onclick="document.getElementById('uploadCoverFile').click()">Upload</button>
+            <input type="url" id="editCoverUrl" class="text-input url-input" placeholder="Paste image URL..." />
+          </div>
 
-          <label for="editAvatarUrl" class="field-label">Avatar Image URL</label>
-          <input type="url" id="editAvatarUrl" class="text-input" />
+          <!-- Avatar Image (Gallery Upload + Shortened URL) -->
+          <label for="editAvatarUrl" class="field-label">Avatar Image</label>
+          <div class="input-with-upload">
+            <input type="file" id="uploadAvatarFile" accept="image/*" class="hidden-file-input" onchange="handleImageUpload(this, 'editAvatarUrl')" />
+            <button type="button" class="btn secondary-btn upload-btn" onclick="document.getElementById('uploadAvatarFile').click()">Upload</button>
+            <input type="url" id="editAvatarUrl" class="text-input url-input" placeholder="Paste image URL..." />
+          </div>
 
-          <label for="editAudioUrl" class="field-label">Ambient Audio URL</label>
-          <input type="url" id="editAudioUrl" class="text-input" />
+          <!-- Ambient Audio (File Upload + Shortened URL) -->
+          <label for="editAudioUrl" class="field-label">Ambient Audio</label>
+          <div class="input-with-upload">
+            <input type="file" id="uploadAudioFile" accept="audio/*" class="hidden-file-input" onchange="handleAudioUpload(this, 'editAudioUrl')" />
+            <button type="button" class="btn secondary-btn upload-btn" onclick="document.getElementById('uploadAudioFile').click()">Upload</button>
+            <input type="url" id="editAudioUrl" class="text-input url-input" placeholder="Paste audio URL..." />
+          </div>
+
+          <!-- Dynamic Custom Links Editor -->
+          <div class="links-editor-section">
+            <div class="links-editor-header">
+              <h3 class="sub-title">Custom Links</h3>
+              <button type="button" id="addLinkBtn" class="btn secondary-btn" onclick="addEditableLink()">+ Add Link</button>
+            </div>
+            <div id="editLinksList" class="edit-links-list">
+              <!-- Dynamically populated link input rows -->
+            </div>
+          </div>
 
           <button type="submit" class="btn primary-btn">Save Changes</button>
         </form>
@@ -233,6 +259,21 @@
       <button type="button" class="footer-btn" onclick="openModal('Terms', 'Terms of service details will appear here.')">Terms</button>
       <button type="button" class="footer-btn" onclick="openModal('More from us', 'Additional PCS modules and projects will appear here.')">More from us</button>
     </div>
+  </footer>
+
+  <!-- =========================
+       MODULAR SCRIPT ARCHITECTURE
+       (Loaded in strict dependency order)
+  ========================== -->
+  <script src="6.config.js"></script>
+  <script src="5.database.js"></script>
+  <script src="4.auth.js"></script>
+  <script src="7.ascii.js"></script>
+  <script src="3.brain.js"></script>
+
+</body>
+</html>
+   </div>
   </footer>
 
   <!-- =========================
