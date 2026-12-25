@@ -1,8 +1,9 @@
 /* ==========================================================================
    PCS — PERSONA CUSTOMIZED SITE (2.css)
-   Matches 1.html exactly. Zero further edits required.
+   Matches updated 1.home.html.
    Includes: Solid vs. Naked Aesthetic, Staggered Slide-In Animations,
-   ASCII Stage, Future FX Layers, Magnetic Buttons, and Theme System.
+   ASCII Stage, Future FX Layers, Magnetic Buttons, Theme System,
+   Upload + Shortened URL Controls, and Dynamic Links Editor.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -24,7 +25,7 @@ html[data-theme="default"] {
   --accent: #141416;
   --accent-hover: #2d2d33;
   --ascii-color: #141416;
-  --ascii-opacity: 0.22;
+  --ascii-opacity: 0.28;
 
   --border: rgba(20, 20, 22, 0.12);
   --border-strong: rgba(20, 20, 22, 0.25);
@@ -60,7 +61,7 @@ html[data-theme="dark"] {
   --accent: #f4f4f6;
   --accent-hover: #d4d4d8;
   --ascii-color: #f4f4f6;
-  --ascii-opacity: 0.18;
+  --ascii-opacity: 0.24;
 
   --border: rgba(255, 255, 255, 0.1);
   --border-strong: rgba(255, 255, 255, 0.22);
@@ -85,7 +86,7 @@ html[data-theme="hello-kitty"] {
   --accent: #ff4d8d;
   --accent-hover: #e63977;
   --ascii-color: #ff4d8d;
-  --ascii-opacity: 0.28;
+  --ascii-opacity: 0.32;
 
   --border: rgba(255, 77, 141, 0.22);
   --border-strong: rgba(255, 77, 141, 0.45);
@@ -110,7 +111,7 @@ html[data-theme="retro-crt"] {
   --accent: #4cff7c;
   --accent-hover: #75ff99;
   --ascii-color: #4cff7c;
-  --ascii-opacity: 0.32;
+  --ascii-opacity: 0.36;
 
   --border: rgba(76, 255, 124, 0.25);
   --border-strong: rgba(76, 255, 124, 0.55);
@@ -312,28 +313,16 @@ img {
 
 .profile-card {
   position: relative;
-}
-
-.cover-wrap {
-  width: 100%;
-  height: 185px;
-  background: var(--bg-elevated);
-  overflow: hidden;
-}
-
-.cover {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  margin-top: 1.25rem;
 }
 
 .profile-body {
   position: relative;
-  padding: 0 1.75rem 1.75rem;
+  padding: 1.75rem;
 }
 
 .avatar-wrap {
-  margin-top: -54px;
+  margin-top: 0;
   margin-bottom: 1rem;
   width: 108px;
   height: 108px;
@@ -674,6 +663,68 @@ textarea.text-input {
   min-height: 82px;
 }
 
+/* Gallery / File Upload + Shortened URL Row */
+.hidden-file-input {
+  display: none;
+}
+
+.input-with-upload {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.upload-btn {
+  flex-shrink: 0;
+  padding: 0.7rem 1rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.url-input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Dynamic Custom Links Editor */
+.links-editor-section {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.links-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.links-editor-header .sub-title {
+  margin-bottom: 0;
+}
+
+.edit-links-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.edit-link-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.edit-link-row .text-input {
+  flex: 1;
+  min-width: 0;
+}
+
 .toggle-row {
   display: flex;
   align-items: center;
@@ -789,18 +840,14 @@ textarea.text-input {
     padding: 1.25rem 0.9rem 3rem;
   }
 
-  .cover-wrap {
-    height: 145px;
-  }
-
   .profile-body {
-    padding: 0 1.25rem 1.35rem;
+    padding: 1.35rem 1.25rem;
   }
 
   .avatar-wrap {
     width: 92px;
     height: 92px;
-    margin-top: -46px;
+    margin-top: 0;
   }
 
   .display-name {
@@ -813,5 +860,9 @@ textarea.text-input {
 
   .search-bar-row {
     flex-direction: column;
+  }
+
+  .edit-link-row {
+    flex-wrap: wrap;
   }
 }
