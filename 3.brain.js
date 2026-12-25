@@ -1,3 +1,4 @@
+import { createMediaController, readImageAsDataUrl } from "./3.d.media.js";
 /* ==========================================================================
    PCS — 3.brain.js (Part 1/3: State, Helpers, Icons & Backdrop)
    ========================================================================== */
@@ -211,6 +212,29 @@ function initApp() {
   const contactValueInput = document.getElementById("contact-value-input");
 
   // Media Triggers
+     const streamAudioInput = document.getElementById("stream-audio-input");
+  const streamAudioApplyBtn = document.getElementById("stream-audio-apply-btn");
+  const audioPlayerHost = document.getElementById("audio-player-host");
+  const playToggleBtn = document.getElementById("play-toggle-btn");
+
+  const media = createMediaController({
+    state,
+    onSave: () => saveState(state),
+    onToast: toast,
+    elements: {
+      audioInput,
+      audioTrigger,
+      audioFileNameEl,
+      streamInput: streamAudioInput,
+      audioPlayerHost,
+      playToggleBtn,
+      galleryInput,
+      galleryTrigger,
+      galleryStrip,
+      trashIconSvg: TRASH_ICON,
+    },
+  });
+
   const avatarInput = document.getElementById("avatar-file-input");
   const audioInput = document.getElementById("audio-file-input");
   const galleryInput = document.getElementById("gallery-file-input");
@@ -458,7 +482,7 @@ function initApp() {
     renderContactButton();
     renderHomeLinks();
     renderLinkEditor();
-    renderGallery();
+        media.renderAll();
     renderSearchResults(searchInput?.value || "");
     syncSettingsInputs();
   }
@@ -468,13 +492,35 @@ function initApp() {
 /* ==========================================================================
    PCS — 3.brain.js (Part 3/3: Events, Media Uploads, Modals & Boot)
    ========================================================================== */
-
-  let activeAudioObjectUrl = null;
-
-  // Navigation Events
-  navTabs.forEach((tab) => {
-    tab.addEventListener("click", () => setView(tab.dataset.nav));
+  streamAudioApplyBtn?.addEventListener("click", () => {
+    media.setStreamUrl(streamAudioInput?.value || "");
   });
+
+  streamAudioInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      media.setStreamUrl(streamAudioInput.value);
+    }
+  });
+
+  avatarInput?.addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      state.profile.avatar = await readImageAsDataUrl(file);
+      saveState(state);
+      renderAll();
+      toast("Avatar updated");
+    } catch {
+      toast("Could not load avatar");
+    }
+  });
+
+  window.addEventListener("pagehide", () => {
+    media.dispose?.();
+  });
+
 
   // Share Link
   shareBtn?.addEventListener("click", async () => {
