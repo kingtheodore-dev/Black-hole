@@ -8,18 +8,17 @@
 </head>
 <body>
 
-  <header class="topbar">
-    <div class="brand-logo" onclick="goHome()">persona.cs</div>
-    <nav class="nav-actions">
-      <button class="btn" onclick="showView('search')">Search</button>
-      <button class="btn" onclick="showView('settings')">Settings</button>
-      <button class="btn" id="themeToggleBtn" onclick="toggleThemeMode()">Dark/Light</button>
+  <header class="topbar" role="banner">
+    <button class="brand" onclick="goHome()" aria-label="persona.cs Home">persona.cs</button>
+    <nav class="nav-btns" aria-label="Main Navigation">
+      <button class="nav-btn" onclick="showView('search')" aria-label="Explore Spaces">Search</button>
+      <button class="nav-btn" onclick="showView('settings')" aria-label="Control Panel and Settings">Settings</button>
     </nav>
   </header>
 
-  <main id="app">
+  <main id="app" class="app" role="main">
     <div id="view-profile" class="view-panel">
-      <div id="asciiBgStage">
+      <div id="asciiBgStage" class="ascii-bg-stage" aria-hidden="true">
         <canvas id="asciiCanvas"></canvas>
       </div>
 
@@ -30,7 +29,7 @@
             <div class="name-audio-group">
               <div class="title-line">
                 <span id="profileDisplayName" class="display-name"></span>
-                <button id="audioToggle" class="btn btn-icon-compact" onclick="toggleDirectAudio()" style="display:none;">
+                <button id="audioToggle" class="nav-btn" onclick="toggleDirectAudio()" style="display:none;" aria-label="Play Audio">
                   Play Audio
                 </button>
               </div>
@@ -47,24 +46,30 @@
       </div>
     </div>
 
-    <div id="view-search" class="view-panel">
-      <div class="panel-box">
-        <div class="panel-header">
-          <h2>Explore Spaces</h2>
-          <p>Index query for local persona repositories</p>
-        </div>
+    <div id="view-search" class="view-panel hidden">
+      <div class="card">
+        <h2>Explore Spaces</h2>
+        <p class="sub">Index query for local persona repositories</p>
         <div class="form-group">
-          <input type="text" id="searchInput" class="form-control" placeholder="Search usernames or display names..." oninput="handleSearch()">
+          <label for="searchInput">Search Query</label>
+          <input type="text" id="searchInput" placeholder="Search usernames or display names..." oninput="handleSearch()" aria-label="Search usernames or display names">
         </div>
         <div id="searchResultsList" style="margin-top: 1rem;"></div>
       </div>
     </div>
 
-    <div id="view-settings" class="view-panel">
-      <div class="panel-box">
-        <div class="panel-header">
-          <h2>Control Panel</h2>
-          <p>Identity sessions, space creation, and state backups</p>
+    <div id="view-settings" class="view-panel hidden" role="region" aria-label="Settings and Control Panel">
+      <div class="card" id="settingsPanel">
+        <h2>Control Panel</h2>
+        <p class="sub">Identity sessions, space creation, and state backups</p>
+
+        <div style="margin-bottom: 20px;">
+          <label for="themeSelect">Appearance Theme</label>
+          <select id="themeSelect" class="form-control" onchange="setThemeMode(this.value)" aria-label="Select Appearance Theme">
+            <option value="night">Night Theme</option>
+            <option value="dark">Dark Theme</option>
+            <option value="white">White Theme</option>
+          </select>
         </div>
 
         <div id="sessionStatus" style="margin-bottom: 1.5rem; font-family: var(--font-mono); font-size: 0.9rem;"></div>
@@ -74,22 +79,22 @@
             <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">Log In</h3>
             <div class="form-row">
               <div class="form-group">
-                <label>Username</label>
-                <input type="text" id="loginUsername" class="form-control" placeholder="handle">
+                <label for="loginUsername">Username</label>
+                <input type="text" id="loginUsername" placeholder="handle" aria-label="Username">
               </div>
               <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="loginPassword" class="form-control" placeholder="••••••••">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" aria-label="Password">
               </div>
             </div>
-            <button class="btn btn-primary" onclick="loginToSpace()">Log In</button>
+            <button class="btn btn-accent" onclick="loginToSpace()">Log In</button>
             <div id="loginStatus" class="status-msg"></div>
-            <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: 1.5rem 0;">
+            <hr style="border: 0; border-top: 1px solid var(--border); margin: 1.5rem 0;">
           </div>
 
           <div style="margin-bottom: 1.5rem;">
             <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">New Here?</h3>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Choose a username and password to claim your own space.</p>
+            <p class="sub" style="margin-bottom: 0.75rem;">Choose a username and password to claim your own space.</p>
             <button class="btn" onclick="showView('create')">Create New Space</button>
           </div>
         </div>
@@ -98,20 +103,20 @@
           <div style="margin-bottom: 1.5rem;">
             <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Space Controls</h3>
             <div class="btn-row">
-              <button class="btn btn-primary" onclick="showView('editor')">Open Profile Editor</button>
+              <button class="btn btn-accent" onclick="showView('editor')">Open Profile Editor</button>
               <button class="btn" onclick="logoutSpace()">Log Out</button>
             </div>
           </div>
 
-          <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: 1.5rem 0;">
+          <hr style="border: 0; border-top: 1px solid var(--border); margin: 1.5rem 0;">
 
           <div>
             <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Storage &amp; Backup Operations (v3)</h3>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Export entire user registry to JSON or import from an external file.</p>
+            <p class="sub" style="margin-bottom: 0.75rem;">Export entire user registry to JSON or import from an external file.</p>
             <div class="btn-row">
               <button class="btn" onclick="exportDataBackup()">Export JSON</button>
               <label class="btn" style="cursor: pointer;">
-                Import JSON <input type="file" id="importFileInput" style="display:none;" accept=".json" onchange="importDataBackup(event)">
+                Import JSON <input type="file" id="importFileInput" style="display:none;" accept=".json" onchange="importDataBackup(event)" aria-label="Import JSON backup file">
               </label>
             </div>
             <div id="backupStatus" class="status-msg"></div>
@@ -120,76 +125,73 @@
       </div>
     </div>
 
-    <div id="view-create" class="view-panel">
-      <div class="panel-box">
-        <div class="panel-header">
-          <h2>Create New Space</h2>
-          <p>Register a unique identity identifier</p>
+    <div id="view-create" class="view-panel hidden">
+      <div class="card">
+        <h2>Create New Space</h2>
+        <p class="sub">Register a unique identity identifier</p>
+        <div class="form-group">
+          <label for="createUsername">Desired Username</label>
+          <input type="text" id="createUsername" placeholder="alpha-numeric (e.g. cyber_user)" aria-label="Desired Username">
         </div>
         <div class="form-group">
-          <label>Desired Username</label>
-          <input type="text" id="createUsername" class="form-control" placeholder="alpha-numeric (e.g. cyber_user)">
+          <label for="createPassword">Password</label>
+          <input type="password" id="createPassword" placeholder="Password" aria-label="Password">
         </div>
         <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="createPassword" class="form-control" placeholder="Password">
-        </div>
-        <div class="form-group">
-          <label>Confirm Password</label>
-          <input type="password" id="createPasswordConfirm" class="form-control" placeholder="Re-enter password">
+          <label for="createPasswordConfirm">Confirm Password</label>
+          <input type="password" id="createPasswordConfirm" placeholder="Re-enter password" aria-label="Confirm Password">
         </div>
         <div class="btn-row">
-          <button class="btn btn-primary" onclick="handleCreateSpace()">Register Space</button>
+          <button class="btn btn-accent" onclick="handleCreateSpace()">Register Space</button>
           <button class="btn" onclick="showView('settings')">Cancel</button>
         </div>
         <div id="createStatus" class="status-msg"></div>
       </div>
     </div>
 
-    <div id="view-editor" class="view-panel">
-      <div class="panel-box">
-        <div class="panel-header">
-          <h2>Space Profile Editor</h2>
-          <p id="editorSpaceTarget">Configuring Persona</p>
+    <div id="view-editor" class="view-panel hidden">
+      <div class="card">
+        <h2>Space Profile Editor</h2>
+        <p class="sub" id="editorSpaceTarget">Configuring Persona</p>
+
+        <div class="form-group">
+          <label for="editDisplayName">Display Name</label>
+          <input type="text" id="editDisplayName" aria-label="Display Name">
         </div>
 
         <div class="form-group">
-          <label>Display Name</label>
-          <input type="text" id="editDisplayName" class="form-control">
-        </div>
-
-        <div class="form-group">
-          <label>Bio</label>
-          <textarea id="editBio" class="form-control"></textarea>
+          <label for="editBio">Bio</label>
+          <textarea id="editBio" aria-label="Bio"></textarea>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label>Avatar Portrait (Image File)</label>
-            <input type="file" id="editAvatarFile" class="form-control" accept="image/*" onchange="handleImageUpload(event, 'avatar')">
+            <label for="editAvatarFile">Avatar Portrait (Image File)</label>
+            <input type="file" id="editAvatarFile" accept="image/*" onchange="handleImageUpload(event, 'avatar')" aria-label="Avatar Portrait image file">
           </div>
           <div class="form-group">
-            <label>ASCII Canvas Art (Separate / Fallback)</label>
-            <input type="file" id="editAsciiFile" class="form-control" accept="image/*" onchange="handleImageUpload(event, 'ascii')">
+            <label for="editAsciiFile">ASCII Canvas Art (Separate / Fallback)</label>
+            <input type="file" id="editAsciiFile" accept="image/*" onchange="handleImageUpload(event, 'ascii')" aria-label="ASCII Canvas Art image file">
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label>Audio URL (Direct .mp3/.wav or Spotify Embed URL)</label>
-            <input type="text" id="editMusicUrl" class="form-control" placeholder="https://.../track.mp3 or spotify track link">
+            <label for="editMusicUrl">Audio URL (Direct .mp3/.wav or Spotify Embed URL)</label>
+            <input type="text" id="editMusicUrl" placeholder="https://.../track.mp3 or spotify track link" aria-label="Audio URL">
           </div>
           <div class="form-group">
-            <label>Default Space Theme</label>
-            <select id="editTheme" class="form-control">
+            <label for="editTheme">Default Space Theme</label>
+            <select id="editTheme" aria-label="Default Space Theme">
+              <option value="night">Night Theme</option>
               <option value="dark">Dark Theme</option>
-              <option value="light">Light Theme</option>
+              <option value="white">White Theme</option>
             </select>
           </div>
         </div>
 
         <div style="margin: 1.5rem 0;">
-          <label style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">
+          <label style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); text-transform: uppercase;">
             Custom Hyperlinks
           </label>
           <div id="linksBuilderStack" style="margin-top: 0.5rem;"></div>
@@ -197,7 +199,7 @@
         </div>
 
         <div class="btn-row">
-          <button class="btn btn-primary" onclick="saveSpaceChanges()">Save Changes</button>
+          <button class="btn btn-accent" onclick="saveSpaceChanges()">Save Changes</button>
           <button class="btn" onclick="previewCurrentActiveSpace()">View My Space</button>
           <button class="btn btn-danger" onclick="deleteActiveSpace()" style="margin-left: auto;">Delete This Space</button>
         </div>
