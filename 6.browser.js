@@ -81,12 +81,18 @@ function goHome() {
 }
 
 /**
- * Toggles application theme mode ('dark' <-> 'light').
+Toggles application theme mode ('dark' <-> 'light') and persists the choice.
  */
 function toggleThemeMode() {
   const current = document.documentElement.getAttribute('data-theme') || 'dark';
   const target = current === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', target);
+  try {
+    localStorage.setItem('theme', target);
+  } catch (e) {
+    // Ignore storage errors (e.g. private browsing restrictions)
+  }
+  return target;
 }
 
 /**
@@ -101,3 +107,13 @@ function escapeHtml(str) {
     "'": '&#039;',
   }[m]));
 }
+
+
+// Expose router and UI utilities on window
+window.showView = showView;
+window.renderSettingsSessionState = renderSettingsSessionState;
+window.logoutSpace = logoutSpace;
+window.goHome = goHome;
+window.toggleThemeMode = toggleThemeMode;
+window.escapeHtml = escapeHtml;
+
