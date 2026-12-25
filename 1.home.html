@@ -1,290 +1,263 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="default">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PCS — Persona Customized Site</title>
-
-  <!-- Core Stylesheet -->
+  <title>PCS — Persona Space</title>
   <link rel="stylesheet" href="2.css" />
-
-  <!-- Meta / Future SEO & Social Previews -->
-  <meta name="description" content="Modular Persona Customized Site" />
-  <meta property="og:title" content="PCS — Persona Customized Site" />
-  <meta property="og:type" content="website" />
 </head>
-<body>
+<body data-view="home">
+  <!-- True background ASCII layer (stacked behind UI cards in 2.css) -->
+  <div id="ascii-bg" class="ascii-bg-layer" aria-hidden="true"></div>
 
-  <!-- =========================
-       FUTURE UPGRADE LAYERS
-       (Hidden by default until activated in CSS/JS)
-  ========================== -->
-  <!-- Interactive physics layer (e.g., swimming goldfish) -->
-  <div id="physicsLayer" class="fx-layer" aria-hidden="true">
-    <canvas id="physicsCanvas"></canvas>
-  </div>
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <header class="top-nav">
+      <div class="brand">PCS</div>
+      <nav class="nav-tabs" aria-label="Primary">
+        <button type="button" class="nav-tab is-active" data-nav="home">Home</button>
+        <button type="button" class="nav-tab" data-nav="search">Search</button>
+        <button type="button" class="nav-tab" data-nav="settings">Settings</button>
+      </nav>
+    </header>
 
-  <!-- Ambient particle / weather / theme overlay layer -->
-  <div id="ambientLayer" class="fx-layer" aria-hidden="true"></div>
-
-  <!-- Background Audio Element (Controlled by musicToggleBtn) -->
-  <audio id="bgAudio" loop preload="none"></audio>
-
-  <!-- =========================
-       TOP NAVIGATION BAR
-  ========================== -->
-  <header class="topbar">
-    <button type="button" class="brand" onclick="goHome()">PCS</button>
-
-    <nav class="nav-btns" aria-label="Main Navigation">
-      <button type="button" class="nav-btn active" data-view="profile" onclick="goHome()">Home</button>
-      <button type="button" class="nav-btn" data-view="search" onclick="showView('search')">Search</button>
-      <button type="button" class="nav-btn" data-view="settings" onclick="showView('settings')">Settings</button>
-    </nav>
-  </header>
-
-  <!-- =========================
-       MAIN APPLICATION CONTAINER
-  ========================== -->
-  <main class="app">
-
-    <!-- 1. PUBLIC PROFILE VIEW -->
-    <section id="view-profile" class="view active">
-      <div class="profile-scroll-stage">
-
-        <!-- Raw "Naked" ASCII Data Layer -->
-        <div id="asciiBgStage" class="ascii-bg-stage" aria-hidden="true">
-          <canvas id="asciiCanvas"></canvas>
-          <pre id="asciiRawOutput" class="ascii-raw-output hidden"></pre>
-        </div>
-
-        <!-- Solid Animated Profile Card -->
-        <article class="card profile-card" id="profileCard">
-
-          <div class="profile-body">
-            <!-- Avatar (Slide-in target 1) -->
-            <div class="avatar-wrap" id="animAvatar">
-              <img id="pubAvatar" class="avatar" src="" alt="Profile picture" />
-            </div>
-
-            <!-- Header Identity (Slide-in target 2) -->
-            <div class="profile-header-row" id="animIdentity">
-              <div class="header-identity">
-                <h1 id="pubName" class="display-name">Persona Space</h1>
-                <span id="pubHandle" class="handle-pill">@pcs</span>
-              </div>
-
-              <div class="header-actions">
-                <button type="button" id="musicToggleBtn" class="icon-btn music-toggle-btn hidden" title="Toggle Ambient Audio" aria-label="Toggle Audio">♪</button>
-                <button type="button" id="asciiToggleBtn" class="icon-btn ascii-toggle-btn" title="Toggle Raw ASCII View" aria-label="Toggle ASCII View">[ ]</button>
-              </div>
-            </div>
-
-            <!-- Bio Reveal (Slide-in target 3) -->
-            <div id="pubBio" class="bio"></div>
-
-            <!-- Stats Grid -->
-            <div class="stats-grid" id="pubStats">
-              <div class="stat-item">
-                <span class="stat-value" id="statViews">0</span>
-                <span class="stat-label">Views</span>
-              </div>
-              <div class="stat-item">
-                <span class="stat-value" id="statLinks">0</span>
-                <span class="stat-label">Links</span>
-              </div>
-              <div class="stat-item">
-                <span class="stat-value" id="statStatus">Online</span>
-                <span class="stat-label">Status</span>
-              </div>
-            </div>
-
-            <!-- Primary Profile Action Buttons -->
-            <div class="profile-actions">
-              <button type="button" id="copyShareLinkBtn" class="btn primary-btn magnetic-btn" onclick="copyShareLink()">
-                Copy Share Link
-              </button>
-              <button type="button" id="obsessionBtn" class="btn secondary-btn magnetic-btn" onclick="openObsession()">
-                Obsession
-              </button>
-            </div>
+    <!-- HOME VIEW -->
+    <main id="view-home" class="view is-active" aria-label="Profile Home">
+      <section class="profile-card">
+        <div class="profile-header">
+          <img
+            id="profile-avatar"
+            class="profile-avatar profile-avatar--lg"
+            src=""
+            alt="Profile avatar"
+          />
+          <div class="profile-identity">
+            <h1 id="profile-name" class="profile-name">b_xesion</h1>
+            <span id="profile-handle" class="profile-handle">@ob_xesion</span>
           </div>
-        </article>
+          <button
+            type="button"
+            id="quick-frame-btn"
+            class="icon-btn"
+            aria-label="Toggle frame"
+          >[ ]</button>
+        </div>
 
-        <!-- Dedicated Custom Links Section -->
-        <section class="links-section" id="linksSection">
-          <h2 class="section-title">Links</h2>
-          <div id="pubLinksList" class="links-list">
-            <!-- Dynamically populated by 3.brain.js / 5.database.js -->
+        <p id="profile-bio" class="profile-bio">
+          Modular 7-layer persona space. Solid UI vs. naked ASCII data layer.
+        </p>
+
+        <!-- Stats Row -->
+        <div class="stats-grid" role="group" aria-label="Profile stats">
+          <div class="stat-box">
+            <span id="stat-views" class="stat-value">0</span>
+            <span class="stat-label">VIEWS</span>
           </div>
-        </section>
-
-        <!-- Future Ad / Sponsor / Widget Slot -->
-        <aside id="adSlot" class="ad-slot hidden" aria-label="Sponsored">
-          <!-- Reserved for future ad or custom widget integrations -->
-        </aside>
-
-      </div>
-    </section>
-
-    <!-- 2. SEARCH VIEW -->
-    <section id="view-search" class="view hidden">
-      <div class="card panel-card">
-        <h2 class="panel-title">Search Personas</h2>
-        <div class="search-bar-row">
-          <input type="text" id="searchInput" class="text-input" placeholder="Search by @handle or name..." autocomplete="off" />
-          <button type="button" id="searchSubmitBtn" class="btn primary-btn" onclick="executeSearch()">Search</button>
-        </div>
-        <div id="searchResults" class="search-results">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. SETTINGS / EDITOR VIEW -->
-    <section id="view-settings" class="view hidden">
-      <div class="card panel-card">
-        <h2 class="panel-title">System Settings</h2>
-
-        <!-- Auth Gate (Managed by 4.auth.js) -->
-        <div id="authSection" class="settings-group">
-          <p id="authStatus" class="status-text">Not signed in.</p>
-          <button type="button" id="loginBtn" class="btn primary-btn" onclick="handleLogin()">Sign In</button>
-          <button type="button" id="logoutBtn" class="btn secondary-btn hidden" onclick="handleLogout()">Sign Out</button>
+          <div class="stat-box">
+            <span id="stat-links" class="stat-value" data-link-count="0">0</span>
+            <span class="stat-label">LINKS</span>
+          </div>
+          <div class="stat-box">
+            <span id="stat-status" class="stat-value">Online</span>
+            <span class="stat-label">STATUS</span>
+          </div>
         </div>
 
-        <!-- Theme Selector (Supports future themes like "Hello Kitty", Gothic, Minimal) -->
-        <div class="settings-group">
-          <label for="themeSelect" class="field-label">Active Theme</label>
-          <select id="themeSelect" class="text-input" onchange="applyTheme(this.value)">
-            <option value="default">Default (Solid / Naked)</option>
-            <option value="dark">Obsidian Dark</option>
-            <option value="hello-kitty">Hello Kitty</option>
-            <option value="retro-crt">Retro CRT</option>
+        <!-- Primary Actions: Share Link + Dynamic Contact Me -->
+        <div class="action-row">
+          <button type="button" id="share-link-btn" class="btn btn-secondary">
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98" />
+              </svg>
+            </span>
+            <span>Share Link</span>
+          </button>
+
+          <a
+            id="contact-me-btn"
+            class="btn btn-primary is-hidden"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-contact-channel="email"
+          >
+            <span id="contact-me-icon" class="btn-icon" aria-hidden="true">
+              <!-- Email default icon; 3.brain.js swaps for email / whatsapp / instagram -->
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6 9-6" />
+              </svg>
+            </span>
+            <span id="contact-me-label">Contact Me</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Dynamic Custom Links (populated by 3.brain.js; empty by default) -->
+      <section class="links-section" aria-label="Links">
+        <div id="custom-links-list" class="links-list"></div>
+        <p id="custom-links-empty" class="empty-state">No custom links added yet.</p>
+      </section>
+    </main>
+
+    <!-- SEARCH VIEW -->
+    <main id="view-search" class="view" aria-label="Search">
+      <section class="card">
+        <label class="field-label" for="search-input">Search links</label>
+        <input id="search-input" class="input" type="search" placeholder="Filter saved links..." />
+        <div id="search-results" class="links-list"></div>
+      </section>
+    </main>
+
+    <!-- SETTINGS VIEW -->
+    <main id="view-settings" class="view" aria-label="System Settings">
+      <form id="settings-form" class="card settings-form">
+        <h2 class="section-title">System Settings</h2>
+
+        <div class="field-group">
+          <label class="field-label" for="theme-select">Active Theme</label>
+          <select id="theme-select" class="input">
+            <option value="obsidian-dark">Obsidian Dark</option>
           </select>
         </div>
 
-        <!-- Future FX Toggles -->
-        <div class="settings-group">
-          <label class="toggle-row">
-            <input type="checkbox" id="toggleAscii" checked onchange="toggleAsciiLayer(this.checked)" />
+        <div class="toggle-group">
+          <label class="check-row">
+            <input type="checkbox" id="toggle-ascii-bg" checked />
             <span>Enable ASCII Background Layer</span>
           </label>
-          <label class="toggle-row">
-            <input type="checkbox" id="togglePhysics" onchange="togglePhysicsLayer(this.checked)" />
-            <span>Enable Interactive Physics (e.g., Goldfish)</span>
+          <label class="check-row">
+            <input type="checkbox" id="toggle-physics" />
+            <span>Enable Interactive Physics</span>
           </label>
-          <label class="toggle-row">
-            <input type="checkbox" id="toggleMagnetic" checked onchange="toggleMagneticButtons(this.checked)" />
+          <label class="check-row">
+            <input type="checkbox" id="toggle-magnetic" checked />
             <span>Enable Magnetic Buttons</span>
           </label>
         </div>
 
-        <!-- Profile Data Editor (Unlocked when authenticated) -->
-        <form id="profileEditorForm" class="settings-group hidden" onsubmit="saveProfile(event)">
-          <h3 class="sub-title">Edit Profile</h3>
+        <hr class="divider" />
 
-          <label for="editName" class="field-label">Display Name</label>
-          <input type="text" id="editName" class="text-input" />
+        <h3 class="subsection-title">Edit Profile</h3>
+        <div class="field-group">
+          <label class="field-label" for="input-display-name">Display Name</label>
+          <input id="input-display-name" class="input" type="text" placeholder="Display name" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="input-handle">Handle</label>
+          <input id="input-handle" class="input" type="text" placeholder="@handle" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="input-bio">Bio</label>
+          <textarea id="input-bio" class="input textarea" rows="3"></textarea>
+        </div>
 
-          <label for="editHandle" class="field-label">Handle</label>
-          <input type="text" id="editHandle" class="text-input" />
+        <!-- Contact Me Button Configuration -->
+        <div class="contact-settings">
+          <h3 class="subsection-title">Contact Me Button</h3>
+          <label class="check-row">
+            <input type="checkbox" id="toggle-contact-btn" />
+            <span>Show Contact Me button on Home</span>
+          </label>
 
-          <label for="editBio" class="field-label">Bio</label>
-          <textarea id="editBio" class="text-input" rows="3"></textarea>
-
-          <!-- Cover Image (Gallery Upload + Shortened URL) -->
-          <label for="editCoverUrl" class="field-label">Cover / ASCII Source Image</label>
-          <div class="input-with-upload">
-            <input type="file" id="uploadCoverFile" accept="image/*" class="hidden-file-input" onchange="handleImageUpload(this, 'editCoverUrl')" />
-            <button type="button" class="btn secondary-btn upload-btn" onclick="document.getElementById('uploadCoverFile').click()">Upload</button>
-            <input type="url" id="editCoverUrl" class="text-input url-input" placeholder="Paste image URL..." />
-          </div>
-
-          <!-- Avatar Image (Gallery Upload + Shortened URL) -->
-          <label for="editAvatarUrl" class="field-label">Avatar Image</label>
-          <div class="input-with-upload">
-            <input type="file" id="uploadAvatarFile" accept="image/*" class="hidden-file-input" onchange="handleImageUpload(this, 'editAvatarUrl')" />
-            <button type="button" class="btn secondary-btn upload-btn" onclick="document.getElementById('uploadAvatarFile').click()">Upload</button>
-            <input type="url" id="editAvatarUrl" class="text-input url-input" placeholder="Paste image URL..." />
-          </div>
-
-          <!-- Ambient Audio (File Upload + Shortened URL) -->
-          <label for="editAudioUrl" class="field-label">Ambient Audio</label>
-          <div class="input-with-upload">
-            <input type="file" id="uploadAudioFile" accept="audio/*" class="hidden-file-input" onchange="handleAudioUpload(this, 'editAudioUrl')" />
-            <button type="button" class="btn secondary-btn upload-btn" onclick="document.getElementById('uploadAudioFile').click()">Upload</button>
-            <input type="url" id="editAudioUrl" class="text-input url-input" placeholder="Paste audio URL..." />
-          </div>
-
-          <!-- Dynamic Custom Links Editor -->
-          <div class="links-editor-section">
-            <div class="links-editor-header">
-              <h3 class="sub-title">Custom Links</h3>
-              <button type="button" id="addLinkBtn" class="btn secondary-btn" onclick="addEditableLink()">+ Add Link</button>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="contact-channel-select">Method</label>
+              <select id="contact-channel-select" class="input">
+                <option value="email">Email</option>
+                <option value="whatsapp">WhatsApp</option>
+                <option value="instagram">Instagram</option>
+              </select>
             </div>
-            <div id="editLinksList" class="edit-links-list">
-              <!-- Dynamically populated link input rows -->
+            <div class="field-group">
+              <label class="field-label" for="contact-value-input">Address / Link</label>
+              <input
+                id="contact-value-input"
+                class="input"
+                type="text"
+                placeholder="you@example.com or https://..."
+              />
             </div>
           </div>
+        </div>
 
-          <button type="submit" class="btn primary-btn">Save Changes</button>
-        </form>
-      </div>
-    </section>
+        <!-- Custom Media Upload Triggers (hidden native inputs bound to icon buttons) -->
+        <div class="media-triggers">
+          <h3 class="subsection-title">Media</h3>
+          <div class="trigger-row">
+            <input type="file" id="avatar-file-input" class="sr-only" accept="image/*" />
+            <label for="avatar-file-input" class="icon-trigger" title="Upload avatar">
+              <span>Avatar</span>
+            </label>
 
-  </main>
+            <input type="file" id="audio-file-input" class="sr-only" accept="audio/*" />
+            <label for="audio-file-input" class="icon-trigger" aria-label="Upload ambient audio" title="Ambient Audio">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+              <span>Audio</span>
+            </label>
 
-  <!-- =========================
-       TOAST NOTIFICATION & MODAL
-  ========================== -->
-  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+            <input type="file" id="gallery-file-input" class="sr-only" accept="image/*" multiple />
+            <label for="gallery-file-input" class="icon-trigger" aria-label="Upload gallery images" title="Image Gallery">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="M21 15l-5-5L5 21" />
+              </svg>
+              <span>Gallery</span>
+            </label>
+          </div>
+          <div id="gallery-preview-strip" class="gallery-strip"></div>
+        </div>
 
-  <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
-    <div class="card modal-card">
-      <div class="modal-header">
-        <h3 id="modalTitle">Notice</h3>
-        <button type="button" class="icon-btn" onclick="closeModal()" aria-label="Close">×</button>
-      </div>
-      <div id="modalBody" class="modal-body"></div>
-    </div>
+        <!-- Dynamic Custom Link Manager -->
+        <section class="link-manager" aria-label="Custom Links Manager">
+          <h3 class="subsection-title">Custom Links</h3>
+          <div class="link-inputs">
+            <input id="new-link-title" class="input" type="text" placeholder="Link name" />
+            <input id="new-link-url" class="input" type="url" placeholder="https://example.com" />
+            <button type="button" id="add-link-btn" class="btn btn-secondary">+ Add Link</button>
+          </div>
+
+          <!-- Items rendered with pencil (edit) and trash (delete) actions in 3.brain.js -->
+          <ul id="custom-links-editor" class="editor-list"></ul>
+        </section>
+
+        <div class="form-actions">
+          <button type="submit" id="save-settings-btn" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <button type="button" class="footer-link" data-modal="privacy">Privacy</button>
+      <button type="button" class="footer-link" data-modal="terms">Terms</button>
+      <button type="button" class="footer-link" data-modal="more">More from us</button>
+    </footer>
   </div>
 
-  <!-- =========================
-       FOOTER
-  ========================== -->
-  <footer class="footer">
-    <div class="footer-btns">
-      <button type="button" class="footer-btn" onclick="openModal('Privacy', 'Privacy policy details will appear here.')">Privacy</button>
-      <button type="button" class="footer-btn" onclick="openModal('Terms', 'Terms of service details will appear here.')">Terms</button>
-      <button type="button" class="footer-btn" onclick="openModal('More from us', 'Additional PCS modules and projects will appear here.')">More from us</button>
+  <!-- Info Modal -->
+  <dialog id="info-modal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Details</h3>
+        <button type="button" id="modal-close-btn" class="icon-btn" aria-label="Close">×</button>
+      </div>
+      <p id="modal-body" class="modal-body"></p>
     </div>
-  </footer>
+  </dialog>
 
-  <!-- =========================
-       MODULAR SCRIPT ARCHITECTURE
-       (Loaded in strict dependency order)
-  ========================== -->
-  <script src="6.config.js"></script>
-  <script src="5.database.js"></script>
-  <script src="4.auth.js"></script>
-  <script src="7.ascii.js"></script>
-  <script src="3.brain.js"></script>
+  <!-- Toast feedback for Share Link / Save -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-</body>
-</html>
-   </div>
-  </footer>
-
-  <!-- =========================
-       MODULAR SCRIPT ARCHITECTURE
-       (Loaded in strict dependency order)
-  ========================== -->
-  <script src="6.config.js"></script>
-  <script src="5.database.js"></script>
-  <script src="4.auth.js"></script>
-  <script src="7.ascii.js"></script>
-  <script src="3.brain.js"></script>
-
+  <script type="module" src="3.brain.js"></script>
 </body>
 </html>
