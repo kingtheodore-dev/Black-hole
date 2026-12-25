@@ -4,6 +4,9 @@
  */
 
 async function sha256(message) {
+    if (typeof window !== 'undefined' && (!window.isSecureContext || !window.crypto || !window.crypto.subtle)) {
+        throw new Error('Secure context required: crypto.subtle is only available over HTTPS or localhost.');
+    }
     const msgBuffer = new TextEncoder().encode(message);
     const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
@@ -50,4 +53,5 @@ class MediaController {
     }
 }
 
-export { sha256, AuthService, MediaController };
+window.AuthService = AuthService;
+window.MediaController = MediaController;
