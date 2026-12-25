@@ -1,414 +1,645 @@
 /* ==========================================================================
-   PCS — PERSONA CUSTOMIZED SITE (3.brain.js)
-   Central orchestrator connecting 1.html, 2.css, 4.auth.js, 5.database.js,
-   6.config.js, and 7.ascii.js. Zero further edits required.
+   PCS — 3.brain.js (Part 1/3: State, Helpers, Icons & Backdrop)
    ========================================================================== */
 
-(function () {
-  const db = window.PCS_DB;
-  const auth = window.PCS_AUTH;
-  const ascii = window.PCS_ASCII;
+const STORAGE_KEY = "pcs_state_v1";
 
-  let magneticEnabled = true;
-  let toastTimer = null;
+const DEFAULT_STATE = {
+  profile: {
+    name: "b_xesion",
+    handle: "@ob_xesion",
+    bio: "Modular 7-layer persona space. Solid UI vs. naked ASCII data layer.",
+    avatar: "",
+    views: 0,
+    status: "Online",
+  },
+  settings: {
+    theme: "obsidian-dark",
+    asciiBg: true,
+    physics: false,
+    magnetic: true,
+  },
+  contact: {
+    enabled: false,
+    channel: "email",
+    value: "",
+  },
+  links: [],
+  media: {
+    audioName: "",
+    audioUrl: "",
+    gallery: [],
+  },
+};
 
-  /* ------------------------------------------------------------------------
-     1. UTILITIES: TOAST & MODAL
-  ------------------------------------------------------------------------ */
-  function showToast(message) {
-    const el = document.getElementById("toast");
+const CONTACT_ICONS = {
+  email: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="M3 7l9 6 9-6" />
+  </svg>`,
+  whatsapp: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+  </svg>`,
+  instagram: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+    <rect x="2" y="2" width="20" height="20" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+  </svg>`,
+};
+
+const PENCIL_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+  <path d="M12 20h9" />
+  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+</svg>`;
+
+const TRASH_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+  <path d="M3 6h18" />
+  <path d="M8 6V4h8v2" />
+  <path d="M19 6l-1 14H6L5 6" />
+  <path d="M10 11v6M14 11v6" />
+</svg>`;
+
+function cloneDefaultState() {
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return cloneDefaultState();
+    const parsed = JSON.parse(raw);
+    const base = cloneDefaultState();
+    return {
+      profile: { ...base.profile, ...(parsed.profile || {}) },
+      settings: { ...base.settings, ...(parsed.settings || {}) },
+      contact: { ...base.contact, ...(parsed.contact || {}) },
+      links: Array.isArray(parsed.links) ? parsed.links : [],
+      media: {
+        ...base.media,
+        ...(parsed.media || {}),
+        gallery: Array.isArray(parsed.media?.gallery) ? parsed.media.gallery : [],
+      },
+    };
+  } catch {
+    return cloneDefaultState();
+  }
+}
+
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function normalizeUrl(url) {
+  const trimmed = String(url || "").trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed) || /^mailto:/i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
+function buildContactHref(channel, rawValue) {
+  const value = String(rawValue || "").trim();
+  if (!value) return "";
+
+  if (channel === "email") {
+    return value.startsWith("mailto:") ? value : `mailto:${value}`;
+  }
+  if (channel === "whatsapp") {
+    if (/^https?:\/\//i.test(value)) return value;
+    const digits = value.replace(/\D/g, "");
+    return digits ? `https://wa.me/${digits}` : "";
+  }
+  if (channel === "instagram") {
+    if (/^https?:\/\//i.test(value)) return value;
+    const handle = value.replace(/^@/, "");
+    return handle ? `https://instagram.com/${handle}` : "";
+  }
+  return normalizeUrl(value);
+}
+
+function createToastController(el) {
+  let timer = null;
+  return (message) => {
     if (!el) return;
     el.textContent = message;
-    el.classList.remove("hidden");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      el.classList.add("hidden");
-    }, 2600);
+    el.classList.add("is-visible");
+    clearTimeout(timer);
+    timer = setTimeout(() => el.classList.remove("is-visible"), 2200);
+  };
+}
+
+function renderAsciiBackdrop(container, enabled) {
+  if (!container) return;
+  container.classList.toggle("is-disabled", !enabled);
+  if (!enabled) return;
+
+  const pattern =
+    "011100101 / / / 1110@%%%00110# * + .   / / / 100#%%%00110# *   " +
+    "LINKS <<<<||||>>>> / / 100@%%%00100#   \\ \\ \\ 110@%%%00110# ";
+  const rows = 44;
+  container.textContent = Array.from({ length: rows }, (_, i) =>
+    pattern.slice((i * 13) % pattern.length) + pattern.repeat(3)
+  ).join("\n");
+}
+/* ==========================================================================
+   PCS — 3.brain.js (Part 2/3: App State, DOM Refs & Renderers)
+   ========================================================================== */
+
+function createLinkCard(item) {
+  const anchor = document.createElement("a");
+  anchor.className = "link-card";
+  anchor.href = normalizeUrl(item.url);
+  anchor.target = "_blank";
+  anchor.rel = "noopener noreferrer";
+
+  const titleSpan = document.createElement("span");
+  titleSpan.textContent = item.title;
+
+  const arrowSpan = document.createElement("span");
+  arrowSpan.className = "link-card-arrow";
+  arrowSpan.textContent = "->";
+
+  anchor.append(titleSpan, arrowSpan);
+  return anchor;
+}
+
+function initApp() {
+  const state = loadState();
+  let editingLinkId = null;
+
+  const toast = createToastController(document.getElementById("toast"));
+
+  // Views & Nav
+  const navTabs = Array.from(document.querySelectorAll("[data-nav]"));
+  const views = {
+    home: document.getElementById("view-home"),
+    search: document.getElementById("view-search"),
+    settings: document.getElementById("view-settings"),
+  };
+
+  // Home Elements
+  const asciiBg = document.getElementById("ascii-bg");
+  const avatarEl = document.getElementById("profile-avatar");
+  const nameEl = document.getElementById("profile-name");
+  const handleEl = document.getElementById("profile-handle");
+  const bioEl = document.getElementById("profile-bio");
+  const viewsStatEl = document.getElementById("stat-views");
+  const linksStatEl = document.getElementById("stat-links");
+  const statusStatEl = document.getElementById("stat-status");
+  const shareBtn = document.getElementById("share-link-btn");
+  const contactBtn = document.getElementById("contact-me-btn");
+  const contactIconEl = document.getElementById("contact-me-icon");
+  const contactLabelEl = document.getElementById("contact-me-label");
+  const homeLinksList = document.getElementById("custom-links-list");
+  const homeLinksEmpty = document.getElementById("custom-links-empty");
+
+  // Search Elements
+  const searchInput = document.getElementById("search-input");
+  const searchResults = document.getElementById("search-results");
+
+  // Settings Elements
+  const settingsForm = document.getElementById("settings-form");
+  const themeSelect = document.getElementById("theme-select");
+  const toggleAsciiBg = document.getElementById("toggle-ascii-bg");
+  const togglePhysics = document.getElementById("toggle-physics");
+  const toggleMagnetic = document.getElementById("toggle-magnetic");
+  const inputName = document.getElementById("input-display-name");
+  const inputHandle = document.getElementById("input-handle");
+  const inputBio = document.getElementById("input-bio");
+  const inputStatus = document.getElementById("input-status");
+  const toggleContactBtn = document.getElementById("toggle-contact-btn");
+  const contactChannelSelect = document.getElementById("contact-channel-select");
+  const contactValueInput = document.getElementById("contact-value-input");
+
+  // Media Triggers
+  const avatarInput = document.getElementById("avatar-file-input");
+  const audioInput = document.getElementById("audio-file-input");
+  const galleryInput = document.getElementById("gallery-file-input");
+  const audioTrigger =
+    audioInput?.closest(".media-triggers")?.querySelector('label[for="audio-file-input"]') ||
+    document.querySelector('label[for="audio-file-input"]');
+  const galleryTrigger =
+    galleryInput?.closest(".media-triggers")?.querySelector('label[for="gallery-file-input"]') ||
+    document.querySelector('label[for="gallery-file-input"]');
+  const audioFileNameEl = document.getElementById("audio-file-name");
+  const galleryStrip = document.getElementById("gallery-preview-strip");
+
+  // Link Manager Elements
+  const newLinkTitle = document.getElementById("new-link-title");
+  const newLinkUrl = document.getElementById("new-link-url");
+  const addLinkBtn = document.getElementById("add-link-btn");
+  const editorList = document.getElementById("custom-links-editor");
+
+  // Modal
+  const modal = document.getElementById("info-modal");
+  const modalTitle = document.getElementById("modal-title");
+  const modalBody = document.getElementById("modal-body");
+  const modalCloseBtn = document.getElementById("modal-close-btn");
+
+  function resetLinkComposer() {
+    editingLinkId = null;
+    if (newLinkTitle) {
+      newLinkTitle.value = "";
+      newLinkTitle.classList.remove("is-error");
+    }
+    if (newLinkUrl) {
+      newLinkUrl.value = "";
+      newLinkUrl.classList.remove("is-error");
+    }
+    if (addLinkBtn) addLinkBtn.textContent = "+ Add Link";
   }
 
-  function openModal(title, bodyHtml) {
-    const overlay = document.getElementById("modalOverlay");
-    const titleEl = document.getElementById("modalTitle");
-    const bodyEl = document.getElementById("modalBody");
-    if (!overlay || !titleEl || !bodyEl) return;
-    titleEl.textContent = title || "Notice";
-    bodyEl.innerHTML = bodyHtml || "";
-    overlay.classList.remove("hidden");
-  }
-
-  function closeModal() {
-    const overlay = document.getElementById("modalOverlay");
-    if (overlay) overlay.classList.add("hidden");
-  }
-
-  /* ------------------------------------------------------------------------
-     2. VIEW NAVIGATION
-  ------------------------------------------------------------------------ */
-  function showView(viewName) {
-    const views = ["profile", "search", "settings"];
-    views.forEach((v) => {
-      const section = document.getElementById(`view-${v}`);
-      if (section) {
-        const isActive = v === viewName;
-        section.classList.toggle("hidden", !isActive);
-        section.classList.toggle("active", isActive);
-      }
+  function setView(viewName) {
+    document.body.dataset.view = viewName;
+    Object.entries(views).forEach(([key, el]) => {
+      el?.classList.toggle("is-active", key === viewName);
     });
-
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.getAttribute("data-view") === viewName);
+    navTabs.forEach((tab) => {
+      tab.classList.toggle("is-active", tab.dataset.nav === viewName);
     });
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function goHome() {
-    showView("profile");
+  function renderContactButton() {
+    if (!contactBtn) return;
+    const href = buildContactHref(state.contact.channel, state.contact.value);
+    const shouldShow = Boolean(state.contact.enabled && href);
+
+    contactBtn.classList.toggle("is-hidden", !shouldShow);
+    contactBtn.dataset.contactChannel = state.contact.channel;
+    contactBtn.href = href || "#";
+
+    if (contactIconEl) {
+      contactIconEl.innerHTML = CONTACT_ICONS[state.contact.channel] || CONTACT_ICONS.email;
+    }
+    if (contactLabelEl) {
+      const labels = {
+        email: "Email Me",
+        whatsapp: "WhatsApp",
+        instagram: "Instagram",
+      };
+      contactLabelEl.textContent = labels[state.contact.channel] || "Contact Me";
+    }
   }
 
-  /* ------------------------------------------------------------------------
-     3. PROFILE RENDERING & ACTIONS
-  ------------------------------------------------------------------------ */
-  function renderProfile(profile) {
-    if (!profile) return;
+  function renderHomeLinks() {
+    if (!homeLinksList) return;
+    homeLinksList.replaceChildren(...state.links.map(createLinkCard));
 
-    const coverEl = document.getElementById("pubCover");
-    const avatarEl = document.getElementById("pubAvatar");
-    const nameEl = document.getElementById("pubName");
-    const handleEl = document.getElementById("pubHandle");
-    const bioEl = document.getElementById("pubBio");
-    const statViews = document.getElementById("statViews");
-    const statLinks = document.getElementById("statLinks");
-    const statStatus = document.getElementById("statStatus");
-    const linksList = document.getElementById("pubLinksList");
-    const audioEl = document.getElementById("bgAudio");
-    const musicBtn = document.getElementById("musicToggleBtn");
-
-    if (nameEl) nameEl.textContent = profile.name || "Persona Space";
-    if (handleEl) handleEl.textContent = profile.handle || "@pcs";
-    if (bioEl) bioEl.textContent = profile.bio || "";
-    if (statViews) statViews.textContent = String(profile.views || 0);
-    if (statLinks) statLinks.textContent = String((profile.links || []).length);
-    if (statStatus) statStatus.textContent = profile.status || "Online";
-
-    if (coverEl) {
-      if (profile.coverUrl) {
-        coverEl.src = profile.coverUrl;
-        coverEl.classList.remove("hidden");
-      } else {
-        coverEl.removeAttribute("src");
-        coverEl.classList.add("hidden");
-      }
+    const count = state.links.length;
+    if (linksStatEl) {
+      linksStatEl.textContent = String(count);
+      linksStatEl.dataset.linkCount = String(count);
     }
-
-    if (avatarEl) {
-      if (profile.avatarUrl) {
-        avatarEl.src = profile.avatarUrl;
-        avatarEl.classList.remove("hidden");
-      } else {
-        avatarEl.removeAttribute("src");
-        avatarEl.classList.add("hidden");
-      }
+    if (homeLinksEmpty) {
+      homeLinksEmpty.classList.toggle("is-hidden", count > 0);
     }
+  }
 
-    if (audioEl && musicBtn) {
-      if (profile.audioUrl) {
-        audioEl.src = profile.audioUrl;
-        musicBtn.classList.remove("hidden");
-      } else {
-        audioEl.pause();
-        audioEl.removeAttribute("src");
-        musicBtn.classList.add("hidden");
+  function renderLinkEditor() {
+    if (!editorList) return;
+    editorList.innerHTML = "";
+
+    state.links.forEach((item) => {
+      const li = document.createElement("li");
+      li.className = "editor-item";
+      if (item.id === editingLinkId) {
+        li.classList.add("is-editing");
       }
-    }
 
-    if (linksList) {
-      linksList.innerHTML = "";
-      (profile.links || []).forEach((item) => {
-        const a = document.createElement("a");
-        a.href = item.url || "#";
-        a.target = item.url && item.url !== "#" ? "_blank" : "_self";
-        a.rel = "noopener noreferrer";
-        a.innerHTML = `<span>${escapeHtml(item.title || "Link")}</span><span>→</span>`;
-        linksList.appendChild(a);
+      const meta = document.createElement("div");
+      meta.className = "editor-item-meta";
+
+      const title = document.createElement("span");
+      title.className = "editor-item-title";
+      title.textContent = item.title;
+
+      const url = document.createElement("span");
+      url.className = "editor-item-url";
+      url.textContent = item.url;
+
+      meta.append(title, url);
+
+      const actions = document.createElement("div");
+      actions.className = "editor-item-actions";
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "icon-btn";
+      editBtn.setAttribute("aria-label", `Edit ${item.title}`);
+      editBtn.innerHTML = PENCIL_ICON;
+      editBtn.addEventListener("click", () => {
+        if (editingLinkId === item.id) {
+          resetLinkComposer();
+          renderLinkEditor();
+          toast("Edit cancelled");
+          return;
+        }
+        editingLinkId = item.id;
+        if (newLinkTitle) newLinkTitle.value = item.title;
+        if (newLinkUrl) newLinkUrl.value = item.url;
+        if (addLinkBtn) addLinkBtn.textContent = "Update Link";
+        renderLinkEditor();
+        newLinkTitle?.focus();
       });
-    }
 
-    // Sync editor form fields
-    const editName = document.getElementById("editName");
-    const editHandle = document.getElementById("editHandle");
-    const editBio = document.getElementById("editBio");
-    const editCoverUrl = document.getElementById("editCoverUrl");
-    const editAvatarUrl = document.getElementById("editAvatarUrl");
-    const editAudioUrl = document.getElementById("editAudioUrl");
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "icon-btn icon-btn--danger";
+      deleteBtn.setAttribute("aria-label", `Delete ${item.title}`);
+      deleteBtn.innerHTML = TRASH_ICON;
+      deleteBtn.addEventListener("click", () => {
+        state.links = state.links.filter((link) => link.id !== item.id);
+        if (editingLinkId === item.id) {
+          resetLinkComposer();
+        }
+        saveState(state);
+        renderHomeLinks();
+        renderLinkEditor();
+        renderSearchResults(searchInput?.value || "");
+        toast("Link removed");
+      });
 
-    if (editName) editName.value = profile.name || "";
-    if (editHandle) editHandle.value = profile.handle || "";
-    if (editBio) editBio.value = profile.bio || "";
-    if (editCoverUrl) editCoverUrl.value = profile.coverUrl || "";
-    if (editAvatarUrl) editAvatarUrl.value = profile.avatarUrl || "";
-    if (editAudioUrl) editAudioUrl.value = profile.audioUrl || "";
+      actions.append(editBtn, deleteBtn);
+      li.append(meta, actions);
+      editorList.appendChild(li);
+    });
   }
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
-  }
+  function renderSearchResults(query) {
+    if (!searchResults) return;
+    const q = String(query || "").trim().toLowerCase();
+    const matches = state.links.filter(
+      (item) =>
+        !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.url.toLowerCase().includes(q)
+    );
 
-  function copyShareLink() {
-    const url = window.location.href;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard
-        .writeText(url)
-        .then(() => showToast("Share link copied."))
-        .catch(() => showToast("Copy failed — copy from address bar."));
-    } else {
-      showToast("Copy failed — copy from address bar.");
-    }
-  }
-
-  function openObsession() {
-    const profile = db ? db.getProfile() : {};
-    const target = profile.obsessionUrl || "#";
-    if (target && target !== "#") {
-      window.open(target, "_blank", "noopener,noreferrer");
-    } else {
-      openModal("Obsession", "Link your Obsession webpage URL inside <code>6.config.js</code> or Settings.");
-    }
-  }
-
-  function saveProfile(event) {
-    if (event) event.preventDefault();
-    if (!db || !auth || !auth.isAuthenticated()) {
-      showToast("Sign in first to save changes.");
+    if (!matches.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = state.links.length ? "No matching links." : "No custom links added yet.";
+      searchResults.replaceChildren(empty);
       return;
     }
 
-    const patch = {
-      name: (document.getElementById("editName")?.value || "").trim(),
-      handle: (document.getElementById("editHandle")?.value || "").trim(),
-      bio: (document.getElementById("editBio")?.value || "").trim(),
-      coverUrl: (document.getElementById("editCoverUrl")?.value || "").trim(),
-      avatarUrl: (document.getElementById("editAvatarUrl")?.value || "").trim(),
-      audioUrl: (document.getElementById("editAudioUrl")?.value || "").trim()
+    searchResults.replaceChildren(...matches.map(createLinkCard));
+  }
+
+  function renderGallery() {
+    if (!galleryStrip) return;
+    galleryStrip.innerHTML = "";
+
+    state.media.gallery.forEach((src, index) => {
+      const wrap = document.createElement("div");
+      wrap.className = "gallery-item";
+
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = `Uploaded gallery item ${index + 1}`;
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "icon-btn icon-btn--danger";
+      removeBtn.setAttribute("aria-label", `Remove gallery image ${index + 1}`);
+      removeBtn.innerHTML = TRASH_ICON;
+      removeBtn.addEventListener("click", () => {
+        state.media.gallery.splice(index, 1);
+        saveState(state);
+        renderGallery();
+        toast("Gallery image removed");
+      });
+
+      wrap.append(img, removeBtn);
+      galleryStrip.appendChild(wrap);
+    });
+
+    galleryTrigger?.classList.toggle("is-active", state.media.gallery.length > 0);
+    audioTrigger?.classList.toggle("is-active", Boolean(state.media.audioName));
+    if (audioFileNameEl) {
+      audioFileNameEl.textContent = state.media.audioName || "";
+    }
+  }
+
+  function syncSettingsInputs() {
+    if (themeSelect) themeSelect.value = state.settings.theme;
+    if (toggleAsciiBg) toggleAsciiBg.checked = Boolean(state.settings.asciiBg);
+    if (togglePhysics) togglePhysics.checked = Boolean(state.settings.physics);
+    if (toggleMagnetic) toggleMagnetic.checked = Boolean(state.settings.magnetic);
+
+    if (inputName) inputName.value = state.profile.name;
+    if (inputHandle) inputHandle.value = state.profile.handle;
+    if (inputBio) inputBio.value = state.profile.bio;
+    if (inputStatus) inputStatus.value = state.profile.status || "Online";
+
+    if (toggleContactBtn) toggleContactBtn.checked = Boolean(state.contact.enabled);
+    if (contactChannelSelect) contactChannelSelect.value = state.contact.channel;
+    if (contactValueInput) contactValueInput.value = state.contact.value;
+  }
+
+  function renderAll() {
+    if (nameEl) nameEl.textContent = state.profile.name || "Untitled";
+    if (handleEl) {
+      const cleanHandle = (state.profile.handle || "").trim();
+      handleEl.textContent = cleanHandle
+        ? cleanHandle.startsWith("@")
+          ? cleanHandle
+          : `@${cleanHandle}`
+        : "@handle";
+    }
+    if (bioEl) bioEl.textContent = state.profile.bio || "";
+    if (viewsStatEl) viewsStatEl.textContent = String(state.profile.views ?? 0);
+    if (statusStatEl) statusStatEl.textContent = state.profile.status || "Online";
+
+    if (avatarEl && state.profile.avatar) {
+      avatarEl.src = state.profile.avatar;
+    }
+
+    renderAsciiBackdrop(asciiBg, state.settings.asciiBg);
+    renderContactButton();
+    renderHomeLinks();
+    renderLinkEditor();
+    renderGallery();
+    renderSearchResults(searchInput?.value || "");
+    syncSettingsInputs();
+  }
+
+  state.profile.views = Number(state.profile.views || 0) + 1;
+  saveState(state);
+/* ==========================================================================
+   PCS — 3.brain.js (Part 3/3: Events, Media Uploads, Modals & Boot)
+   ========================================================================== */
+
+  let activeAudioObjectUrl = null;
+
+  // Navigation Events
+  navTabs.forEach((tab) => {
+    tab.addEventListener("click", () => setView(tab.dataset.nav));
+  });
+
+  // Share Link
+  shareBtn?.addEventListener("click", async () => {
+    const url = window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast("Link copied");
+    } catch {
+      toast("Copy failed — share URL manually");
+    }
+  });
+
+  // Add / Update Custom Link
+  function clearLinkErrors() {
+    newLinkTitle?.classList.remove("is-error");
+    newLinkUrl?.classList.remove("is-error");
+  }
+
+  addLinkBtn?.addEventListener("click", () => {
+    clearLinkErrors();
+    const title = String(newLinkTitle?.value || "").trim();
+    const normalized = normalizeUrl(newLinkUrl?.value || "");
+
+    let valid = true;
+    if (!title) {
+      newLinkTitle?.classList.add("is-error");
+      valid = false;
+    }
+    if (!normalized) {
+      newLinkUrl?.classList.add("is-error");
+      valid = false;
+    }
+    if (!valid) {
+      toast("Enter both a link name and URL");
+      return;
+    }
+
+    if (editingLinkId) {
+      state.links = state.links.map((item) =>
+        item.id === editingLinkId ? { ...item, title, url: normalized } : item
+      );
+      resetLinkComposer();
+      toast("Link updated");
+    } else {
+      state.links.push({
+        id: `link_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        title,
+        url: normalized,
+      });
+      resetLinkComposer();
+      toast("Link added");
+    }
+
+    saveState(state);
+    renderHomeLinks();
+    renderLinkEditor();
+    renderSearchResults(searchInput?.value || "");
+  });
+
+  // Save Settings Form
+  settingsForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    state.settings = {
+      theme: themeSelect?.value || "obsidian-dark",
+      asciiBg: Boolean(toggleAsciiBg?.checked),
+      physics: Boolean(togglePhysics?.checked),
+      magnetic: Boolean(toggleMagnetic?.checked),
+    };
+    state.profile = {
+      ...state.profile,
+      name: String(inputName?.value || "").trim() || "b_xesion",
+      handle: String(inputHandle?.value || "").trim() || "@ob_xesion",
+      bio: String(inputBio?.value || "").trim(),
+      status: String(inputStatus?.value || "").trim() || "Online",
+    };
+    state.contact = {
+      enabled: Boolean(toggleContactBtn?.checked),
+      channel: contactChannelSelect?.value || "email",
+      value: String(contactValueInput?.value || "").trim(),
     };
 
-    const updated = db.saveProfile(patch);
-    renderProfile(updated);
-    showToast("Profile updated.");
-  }
+    saveState(state);
+    renderAll();
+    toast("Changes saved");
+  });
 
-  /* ------------------------------------------------------------------------
-     4. SEARCH
-  ------------------------------------------------------------------------ */
-  function executeSearch() {
-    const input = document.getElementById("searchInput");
-    const resultsEl = document.getElementById("searchResults");
-    if (!resultsEl || !db) return;
+  // Search Filtering
+  searchInput?.addEventListener("input", (event) => {
+    renderSearchResults(event.target.value);
+  });
 
-    const query = input ? input.value : "";
-    const hits = db.searchPersonas(query);
+  // Media Uploads
+  avatarInput?.addEventListener("change", (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.profile.avatar = String(reader.result || "");
+      saveState(state);
+      renderAll();
+      toast("Avatar updated");
+    };
+    reader.readAsDataURL(file);
+  });
 
-    resultsEl.innerHTML = "";
-    if (!hits.length) {
-      resultsEl.innerHTML = `<p class="status-text">No matching personas found.</p>`;
-      return;
+  audioInput?.addEventListener("change", (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (activeAudioObjectUrl) {
+      URL.revokeObjectURL(activeAudioObjectUrl);
     }
+    activeAudioObjectUrl = URL.createObjectURL(file);
+    state.media.audioName = file.name;
+    state.media.audioUrl = activeAudioObjectUrl;
+    saveState(state);
+    audioTrigger?.classList.add("is-active");
+    if (audioFileNameEl) {
+      audioFileNameEl.textContent = file.name;
+    }
+    toast(`Audio selected: ${file.name}`);
+  });
 
-    hits.forEach((entry) => {
-      const card = document.createElement("div");
-      card.className = "stat-item";
-      card.style.textAlign = "left";
-      card.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-          <strong>${escapeHtml(entry.name)}</strong>
-          <span class="handle-pill">${escapeHtml(entry.handle)}</span>
-        </div>
-        <p class="status-text" style="margin-top:0.35rem;">${escapeHtml(entry.bio)}</p>
-      `;
-      resultsEl.appendChild(card);
+  galleryInput?.addEventListener("change", (event) => {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+
+    Promise.all(
+      files.map(
+        (file) =>
+          new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ""));
+            reader.readAsDataURL(file);
+          })
+      )
+    ).then((urls) => {
+      state.media.gallery = [...state.media.gallery, ...urls.filter(Boolean)].slice(0, 12);
+      saveState(state);
+      renderGallery();
+      toast(`Added ${urls.length} gallery image${urls.length === 1 ? "" : "s"}`);
     });
-  }
+  });
 
-  /* ------------------------------------------------------------------------
-     5. AUTH UI SYNC
-  ------------------------------------------------------------------------ */
-  function syncAuthUI(session) {
-    const statusEl = document.getElementById("authStatus");
-    const loginBtn = document.getElementById("loginBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const editorForm = document.getElementById("profileEditorForm");
+  // Modals
+  const MODAL_COPY = {
+    privacy: "Profile data and custom links are stored locally in your browser unless you wire an external backend.",
+    terms: "Personal portfolio space module. You are responsible for the links and media you publish.",
+    more: "Additional PCS modules and persona tools are built on this same modular layout.",
+  };
 
-    const signedIn = Boolean(session && session.authenticated);
-    if (statusEl) {
-      statusEl.textContent = signedIn
-        ? `Signed in as ${session.user || "Owner"}.`
-        : "Not signed in.";
-    }
-    if (loginBtn) loginBtn.classList.toggle("hidden", signedIn);
-    if (logoutBtn) logoutBtn.classList.toggle("hidden", !signedIn);
-    if (editorForm) editorForm.classList.toggle("hidden", !signedIn);
-  }
-
-  function handleLogin() {
-    if (!auth) return;
-    auth.login("Owner");
-    showToast("Signed in.");
-  }
-
-  function handleLogout() {
-    if (!auth) return;
-    auth.logout();
-    showToast("Signed out.");
-  }
-
-  /* ------------------------------------------------------------------------
-     6. THEMES & FEATURE TOGGLES
-  ------------------------------------------------------------------------ */
-  function applyTheme(themeName) {
-    const chosen = db ? db.saveTheme(themeName) : themeName || "default";
-    document.documentElement.setAttribute("data-theme", chosen);
-
-    const select = document.getElementById("themeSelect");
-    if (select && select.value !== chosen) {
-      select.value = chosen;
-    }
-
-    window.dispatchEvent(new CustomEvent("pcs:theme-change", { detail: { theme: chosen } }));
-  }
-
-  function toggleAsciiLayer(enabled) {
-    if (db) db.saveFeatures({ asciiEnabled: Boolean(enabled) });
-    if (ascii) ascii.setEnabled(Boolean(enabled));
-  }
-
-  function togglePhysicsLayer(enabled) {
-    if (db) db.saveFeatures({ physicsEnabled: Boolean(enabled) });
-    const layer = document.getElementById("physicsLayer");
-    if (layer) layer.classList.toggle("hidden", !enabled);
-    showToast(enabled ? "Physics layer ready." : "Physics layer disabled.");
-  }
-
-  function toggleMagneticButtons(enabled) {
-    magneticEnabled = Boolean(enabled);
-    if (db) db.saveFeatures({ magneticButtons: magneticEnabled });
-    if (!magneticEnabled) {
-      document.querySelectorAll(".magnetic-btn").forEach((btn) => {
-        btn.style.transform = "";
-      });
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     7. MAGNETIC BUTTONS & HEADER ACTION WIRING
-  ------------------------------------------------------------------------ */
-  function bindInteractiveControls() {
-    const musicBtn = document.getElementById("musicToggleBtn");
-    const audioEl = document.getElementById("bgAudio");
-    if (musicBtn && audioEl) {
-      musicBtn.addEventListener("click", () => {
-        if (audioEl.paused) {
-          audioEl.play().catch(() => showToast("Add a valid audio URL to play."));
-          musicBtn.textContent = "❚❚";
-        } else {
-          audioEl.pause();
-          musicBtn.textContent = "♪";
-        }
-      });
-    }
-
-    const asciiToggleBtn = document.getElementById("asciiToggleBtn");
-    if (asciiToggleBtn && ascii) {
-      asciiToggleBtn.addEventListener("click", () => {
-        const isRaw = ascii.toggleRawMode();
-        showToast(isRaw ? "Raw ASCII feed active." : "ASCII canvas active.");
-      });
-    }
-
-    const searchInput = document.getElementById("searchInput");
-    if (searchInput) {
-      searchInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") executeSearch();
-      });
-    }
-
-    const modalOverlay = document.getElementById("modalOverlay");
-    if (modalOverlay) {
-      modalOverlay.addEventListener("click", (e) => {
-        if (e.target === modalOverlay) closeModal();
-      });
-    }
-
-    document.querySelectorAll(".magnetic-btn").forEach((btn) => {
-      btn.addEventListener("pointermove", (e) => {
-        if (!magneticEnabled) return;
-        const rect = btn.getBoundingClientRect();
-        const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.14;
-        const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.18;
-        btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
-      });
-      btn.addEventListener("pointerleave", () => {
-        btn.style.transform = "";
-      });
+  document.querySelectorAll("[data-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.modal;
+      if (modalTitle) modalTitle.textContent = btn.textContent || "Details";
+      if (modalBody) modalBody.textContent = MODAL_COPY[key] || "";
+      modal?.showModal();
     });
+  });
 
-    window.addEventListener("pcs:auth-change", (e) => {
-      syncAuthUI(e.detail ? e.detail.session : null);
-    });
-  }
+  modalCloseBtn?.addEventListener("click", () => modal?.close());
+  modal?.addEventListener("click", (event) => {
+    if (event.target === modal) modal.close();
+  });
 
-  /* ------------------------------------------------------------------------
-     8. INITIALIZATION
-  ------------------------------------------------------------------------ */
-  function init() {
-    if (db) {
-      const profile = db.incrementViews();
-      renderProfile(profile);
-      applyTheme(db.getTheme());
+  renderAll();
+}
 
-      const features = db.getFeatures();
-      const tAscii = document.getElementById("toggleAscii");
-      const tPhysics = document.getElementById("togglePhysics");
-      const tMag = document.getElementById("toggleMagnetic");
-
-      if (tAscii) tAscii.checked = Boolean(features.asciiEnabled);
-      if (tPhysics) tPhysics.checked = Boolean(features.physicsEnabled);
-      if (tMag) tMag.checked = Boolean(features.magneticButtons);
-
-      if (ascii) ascii.setEnabled(Boolean(features.asciiEnabled));
-      magneticEnabled = Boolean(features.magneticButtons);
-    }
-
-    if (auth) {
-      syncAuthUI(auth.getSession());
-    }
-
-    bindInteractiveControls();
-  }
-
-  // Expose handlers referenced by inline attributes in 1.html
-  window.goHome = goHome;
-  window.showView = showView;
-  window.copyShareLink = copyShareLink;
-  window.openObsession = openObsession;
-  window.executeSearch = executeSearch;
-  window.handleLogin = handleLogin;
-  window.handleLogout = handleLogout;
-  window.applyTheme = applyTheme;
-  window.toggleAsciiLayer = toggleAsciiLayer;
-  window.togglePhysicsLayer = togglePhysicsLayer;
-  window.toggleMagneticButtons = toggleMagneticButtons;
-  window.saveProfile = saveProfile;
-  window.openModal = openModal;
-  window.closeModal = closeModal;
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-})();
+document.addEventListener("DOMContentLoaded", initApp);
