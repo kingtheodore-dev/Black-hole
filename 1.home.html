@@ -185,37 +185,29 @@
           </div>
         </div>
 
-        <!-- Custom Media Upload Triggers (hidden native inputs bound to icon buttons) -->
         <div class="media-triggers">
-          <h3 class="subsection-title">Media</h3>
-          <div class="trigger-row">
-            <input type="file" id="avatar-file-input" class="sr-only" accept="image/*" />
-            <label for="avatar-file-input" class="icon-trigger" title="Upload avatar">
-              <span>Avatar</span>
-            </label>
+  <label for="audio-file-input" class="btn btn-secondary">Upload Audio</label>
+  <input id="audio-file-input" type="file" accept="audio/*" hidden />
+  <button id="audio-play-toggle" type="button" class="btn btn-secondary">Play</button>
+  <span id="audio-file-name" class="media-filename"></span>
 
-            <input type="file" id="audio-file-input" class="sr-only" accept="audio/*" />
-            <label for="audio-file-input" class="icon-trigger" aria-label="Upload ambient audio" title="Ambient Audio">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M9 18V5l12-2v13" />
-                <circle cx="6" cy="18" r="3" />
-                <circle cx="18" cy="16" r="3" />
-              </svg>
-              <span>Audio</span>
-            </label>
+  <label for="gallery-file-input" class="btn btn-secondary">Add Gallery</label>
+  <input id="gallery-file-input" type="file" accept="image/*" multiple hidden />
+</div>
 
-            <input type="file" id="gallery-file-input" class="sr-only" accept="image/*" multiple />
-            <label for="gallery-file-input" class="icon-trigger" aria-label="Upload gallery images" title="Image Gallery">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="3" width="18" height="18" rx="2" />
-                <circle cx="8.5" cy="8.5" r="1.5" />
-                <path d="M21 15l-5-5L5 21" />
-              </svg>
-              <span>Gallery</span>
-            </label>
-          </div>
-          <div id="gallery-preview-strip" class="gallery-strip"></div>
-        </div>
+<div class="stream-audio-row">
+  <input
+    id="stream-audio-url"
+    type="url"
+    placeholder="Paste Spotify, SoundCloud, or YouTube link"
+    autocomplete="off"
+  />
+  <button id="stream-audio-apply" type="button" class="btn btn-secondary">Set Stream</button>
+</div>
+
+<div id="audio-player-host" class="media-player-host"></div>
+<div id="gallery-preview-strip" class="gallery-preview-strip"></div>
+
 
         <!-- Dynamic Custom Link Manager -->
         <section class="link-manager" aria-label="Custom Links Manager">
